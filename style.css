@@ -1,0 +1,116 @@
+* {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background-color: darkblue;
+  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  color: white;
+}
+
+.header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.header p:nth-child(1) {
+  font-size: 2em;
+}
+
+.scoring {
+  color: black;
+  display: flex;
+  justify-content: center;
+}
+.scoring table tr td {
+  text-align: center;
+  width: 10em;
+  height: 2em;
+  background-color: white;
+}
+.scoring table tr:nth-child(1) td {
+  background-color: yellow;
+}
+.scoring .scoring-total {
+  color: yellow;
+  background-color: inherit;
+}
+
+.scoring-options {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+.scoring-options .taolu-input {
+  border: 0px;
+  border-radius: 15px;
+  padding: 0.5em;
+}
+.scoring-options .deduction-options {
+  display: flex;
+  justify-content: center;
+  flex-direction: row;
+}
+.scoring-options .deduction-options div {
+  border-radius: 100%;
+  padding: 1em;
+  margin: 0.5em;
+}
+.scoring-options .deduction-options div:nth-child(1) {
+  background-color: green;
+}
+.scoring-options .deduction-options div:nth-child(2) {
+  background-color: yellow;
+}
+.scoring-options .deduction-options div:nth-child(3) {
+  background-color: black;
+}
+.scoring-options .deduction-options div:nth-child(4) {
+  background-color: red;
+}
+.scoring-options .time-and-average {
+  text-align: left;
+}
+.scoring-options .time-and-average .average-score {
+  font-size: 1.8em;
+  color: yellow;
+}
+.scoring-options .scoring-status-container {
+  display: flex;
+}
+.scoring-options .current-placing, .scoring-options .final-scoring {
+  display: flex;
+}
+.scoring-options .current-placing p, .scoring-options .final-scoring p {
+  color: yellow;
+  height: -moz-fit-content;
+  height: fit-content;
+}
+.scoring-options .current-placing p:nth-child(1), .scoring-options .final-scoring p:nth-child(1) {
+  margin-top: 0.7em;
+  width: 5em;
+}
+.scoring-options .current-placing p:nth-child(2), .scoring-options .final-scoring p:nth-child(2) {
+  font-size: 3em;
+}
+.scoring-options .misc-container {
+  margin-left: 7em;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+.scoring-options .action-buttons {
+  display: flex;
+}
+.scoring-options .action-buttons div {
+  width: 5em;
+  margin: 0.5em;
+  padding: 0.1em;
+  height: -moz-fit-content;
+  height: fit-content;
+  border-radius: 5px;
+  background-color: white;
+  color: red;
+}/*# sourceMappingURL=style.css.map */

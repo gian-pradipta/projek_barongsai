@@ -1,0 +1,18 @@
+import { Router } from "express";
+import PenilaianController from "../controllers/PenilaianController";
+
+export default class PenilaianRoutes {
+    private router : Router;
+    private controller : PenilaianController;
+
+    constructor(controller : PenilaianController) {
+        this.router = Router();
+        this.controller = controller;
+    }
+
+    public getRouter() {
+        this.router.get("/", async (req, res) => {res.send("Hello")})
+        this.router.post("/", (req, res) => {this.controller.addPenilaian(req, res)})
+        return this.router;
+    }
+}
