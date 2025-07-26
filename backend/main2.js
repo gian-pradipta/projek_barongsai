@@ -12,7 +12,7 @@ async function main() {
     seragam: 1,
     time: 20,
     kejuaraan_id: 1,
-    juri_id: 1,
+    juri_id: "Juri 2",
     nama_tim: "Tim Barongsai Hebat"
   };
 

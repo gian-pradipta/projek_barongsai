@@ -19,4 +19,11 @@ export default class PenilaianController {
         const response = this.service.addPenilaian(body)
         return res.status(response.status).json(response);
     }
+
+    async getPenelitian(req : Request, res : Response) {
+        const id = req.params.turnamenId
+        const juriId = req.params.juriId
+        const response = this.service.getPenilaian(id, juriId)
+        return res.status(response.status).json(response);
+    }
 }

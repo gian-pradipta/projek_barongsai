@@ -47,13 +47,12 @@ export default class PenilaianRepository {
             );
 
             if (result.changes <= 0) return false;
-
             const nilai_id = result.lastInsertRowid;
-
             const stmt2 = this.db.prepare(`INSERT INTO penilaian (
                 kejuaraan_id, nilai_id, juri_id, nama_tim
             ) VALUES(?,?,?,?)`);
 
+            console.log("Hello")
             const result2 = stmt2.run(
                 formPenilaian.kejuaraan_id,
                 nilai_id,
@@ -65,6 +64,28 @@ export default class PenilaianRepository {
         } catch (error : any) {
             console.error("Insert Failed", error.message);
             return false;
+        }
+    }
+
+    getPenilaian(turnamenId : number ,juriId : number) {
+        try {
+            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ? AND juri_id = ?")
+            const data = stmt.get(turnamenId, juriId)
+            if (!data) {
+                return {
+                    status: false,
+                    error: "No Penilaian Found"
+                }
+            }
+            return {
+                status: true,
+                data: data
+            }
+        } catch (error : any) {
+            return {
+                status: false,
+                error: error.message
+            }
         }
     }
 }

@@ -12,6 +12,7 @@ export default class PenilaianRoutes {
 
     public getRouter() {
         this.router.get("/", async (req, res) => {res.send("Hello")})
+        this.router.get("/turnamen/:turnamenId/juri/:juriId", async (req, res) => {this.controller.getPenelitian(req, res)})
         this.router.post("/", (req, res) => {this.controller.addPenilaian(req, res)})
         return this.router;
     }

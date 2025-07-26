@@ -1,5 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router';
+import useJuri from '../composables/useJuri';
+
+
+const route = useRoute();
+const namaJuri = ref("")
+const juriId = route.params.juriId;
+const kejuaraanId = route.params.id
 
 const sopanSantun = ref(0);
 const judulAlur  = ref(0);
@@ -11,6 +19,39 @@ const komposisi = ref(0);
 const hasilPermainan = ref(0);
 const keterampilan = ref(0);
 const seragam = ref(0);
+const { addPenilaian, getJuri } = useJuri()
+
+const submit = async () => {
+    const form = {
+        sopan_santun: sopanSantun.value,
+        judul_alur: judulAlur.value,
+        bentuk: bentuk.value,
+        ekspresi: ekspresi.value,
+        musik: musik.value,
+        tradisional: tradisional.value,
+        komposisi: komposisi.value,
+        hasil_permainan: hasilPermainan.value,
+        keterampilan: keterampilan.value,
+        seragam: seragam.value,
+        time: 20,
+        kejuaraan_id: kejuaraanId,
+        juri_id: juriId,
+        nama_tim: "Tim Barongsai Hebat"
+    }
+    addPenilaian(form);
+}
+
+onMounted(() => {
+    getJuri(juriId).then((data) => {
+        namaJuri.value = data.nama;
+    });
+})
+
+const validateInput = (e) => {
+    const data = e.target.value;
+    if (data > 10) e.target.value = 10;
+    if (data < 0) e.target.value = 0;
+}
 
 </script>
 
@@ -18,7 +59,7 @@ const seragam = ref(0);
     <div class="root-content">
         <div class="header">
             <p class="big">COMPETITION NAME</p>
-            <p>Field 1 - Judge 1</p>
+            <p>Field 1 - {{ namaJuri }}</p>
             <div class="lokasi">
                 <p class="big">1 HOO HAP HWEE,</p>
                 <p class="big">JOGJAKARTA</p>
@@ -38,49 +79,49 @@ const seragam = ref(0);
                     <td>
                         01. Supan Santun
                     </td>
-                    <td><input v-model="sopanSantun" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); sopanSantun = e.target.value;}" type="number" :value="sopanSantun"></td>
                 </tr>
                 <tr>
                     <td>
                         02. Judul Alur
                     </td>
-                    <td><input v-model="judulAlur" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); judulAlur = e.target.value;}" type="number" :value="judulAlur"></td>
                 </tr>
                 <tr>
                     <td>
                         03. Bentuk
                     </td>
-                    <td><input v-model="bentuk" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); bentuk = e.target.value;}" type="number" :value="bentuk"></td>
                 </tr>
                 <tr>
                     <td>
                         04. Expresi
                     </td>
-                    <td><input v-model="ekspresi" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); ekspresi= e.target.value;}" type="number" :value="ekspresi"></td>
                 </tr>
                 <tr>
                     <td>
                         05. Musik
                     </td>
-                    <td><input v-model="musik" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); musik = e.target.value;}" type="number" :value="musik"></td>
                 </tr>
                 <tr>
                     <td>
                         06. Tradisional
                     </td>
-                    <td><input v-model="tradisional" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); tradisional = e.target.value;}" type="number" :value="tradisional"></td>
                 </tr>
                 <tr>
                     <td>
                         07. Komposisi
                     </td>
-                    <td><input v-model="komposisi" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); komposisi = e.target.value;}" type="number" :value="komposisi"></td>
                 </tr>
                 <tr>
                     <td>
                         08. Hasil Permainan
                     </td>
-                    <td><input v-model="hasilPermainan" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); hasilPermainan = e.target.value;}" type="number" :value="hasilPermainan"></td>
                 </tr>
                 <tr>
                     <td>
@@ -92,7 +133,7 @@ const seragam = ref(0);
                     <td>
                         10. Seragam
                     </td>
-                    <td><input v-model="seragam" type="text"></td>
+                    <td><input @input="(e) => {validateInput(e); seragam = e.target.value;}" type="number" :value="seragam"></td>
                 </tr>
             </tbody>
         </table>
@@ -103,7 +144,7 @@ const seragam = ref(0);
             <h4>JUDGE SCORE</h4>
             <br>
             <h1 class="big-number">00.00</h1>
-            <div class="submit">SUBMIT</div>
+            <div @click="submit" class="submit">SUBMIT</div>
         </div>
         <br>
     </div>
