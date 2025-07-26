@@ -8,17 +8,41 @@ export default class PenilaianService {
 
     addPenilaian(formPenilaian : any) {
         const result = this.repo.addPenilaian(formPenilaian)
-        if (result) {
+        if (result.status) {
             return {
                 'ok': true,
                 'status': 200,
-                'body': formPenilaian
             }
         } else {
             return {
                 'ok': false,
                 'status': 201,
+                "error": result.error
             }
+        }
+    }
+
+    getAllPenilaian(turnamenId : string) {
+        const tId = Number(turnamenId)
+        if (isNaN(tId)) {
+            return {
+                ok: false,
+                status: 401,
+                error: "Invalid ID"
+            }
+        }
+        const result = this.repo.getAllPenilaian(tId)
+        if (result.status) {
+            return {
+                ok: true,
+                status: 200,
+                data: result.data
+            }
+        }
+        return {
+            ok: false,
+            status: 401,
+            error: result.error
         }
     }
 

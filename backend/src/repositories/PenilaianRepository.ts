@@ -6,19 +6,31 @@ export default class PenilaianRepository {
         this.db = db;
     }
 
-    getAllPenilaian() {
-        const penilaian = this.db.prepare("SELECT * FROM penilaian").all();
-        return penilaian;
-    }
-
-    getAllPenilaianOnKejuaraan(kejuaraanId : number) {
-        const penilaian = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ?").all(kejuaraanId);
-        return penilaian;
+    getAllPenilaian(turnamenId : number) {
+        try {
+            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ? AND juri_id = ?")
+            const data = stmt.all(turnamenId)
+            if (!data) {
+                return {
+                    status: false,
+                    error: "No Penilaian Found"
+                }
+            }
+            return {
+                status: true,
+                data: data
+            }
+        } catch (error : any) {
+            return {
+                status: false,
+                error: error.message
+            }
+        }
     }
 
     addPenilaian(formPenilaian : any) {
         try {
-            const stmt = this.db.prepare(`INSERT INTO nilai (
+            const stmt = this.db.prepare(`INSERT INTO penilaian (
                 sopan_santun,
                 judul_alur,
                 bentuk,
@@ -29,8 +41,12 @@ export default class PenilaianRepository {
                 hasil_permainan,
                 keterampilan,
                 seragam,
-                time
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?)`);
+                time,
+                kejuaraan_id,
+                tim_id,
+                juri_id,
+
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 
             const result = stmt.run(
                 formPenilaian.sopan_santun,
@@ -43,27 +59,27 @@ export default class PenilaianRepository {
                 formPenilaian.hasil_permainan,
                 formPenilaian.keterampilan,
                 formPenilaian.seragam,
-                formPenilaian.time
-            );
-
-            if (result.changes <= 0) return false;
-            const nilai_id = result.lastInsertRowid;
-            const stmt2 = this.db.prepare(`INSERT INTO penilaian (
-                kejuaraan_id, nilai_id, juri_id, nama_tim
-            ) VALUES(?,?,?,?)`);
-
-            console.log("Hello")
-            const result2 = stmt2.run(
+                formPenilaian.time,
                 formPenilaian.kejuaraan_id,
-                nilai_id,
                 formPenilaian.juri_id,
                 formPenilaian.nama_tim
             );
 
-            return result2.changes > 0;
+            if (result.changes <= 0) {
+                return {
+                    status: false,
+                    error: "Failed to Insert Data"
+                }
+            }
+            return {
+                status: true,
+            }
+        
         } catch (error : any) {
-            console.error("Insert Failed", error.message);
-            return false;
+            return {
+                status: false,
+                error: error.message
+            }
         }
     }
 
