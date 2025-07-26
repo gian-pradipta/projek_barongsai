@@ -8,7 +8,7 @@ export default class PenilaianRepository {
 
     getAllPenilaian(turnamenId : number) {
         try {
-            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ? AND juri_id = ?")
+            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ?")
             const data = stmt.all(turnamenId)
             if (!data) {
                 return {
@@ -44,10 +44,10 @@ export default class PenilaianRepository {
                 time,
                 kejuaraan_id,
                 tim_id,
-                juri_id,
-
+                juri_id
             ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 
+            console.log(stmt.source)
             const result = stmt.run(
                 formPenilaian.sopan_santun,
                 formPenilaian.judul_alur,
@@ -61,8 +61,8 @@ export default class PenilaianRepository {
                 formPenilaian.seragam,
                 formPenilaian.time,
                 formPenilaian.kejuaraan_id,
+                formPenilaian.nama_tim,
                 formPenilaian.juri_id,
-                formPenilaian.nama_tim
             );
 
             if (result.changes <= 0) {

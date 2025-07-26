@@ -16,7 +16,7 @@ export default class PenilaianService {
         } else {
             return {
                 'ok': false,
-                'status': 201,
+                'status': 409,
                 "error": result.error
             }
         }
@@ -27,7 +27,7 @@ export default class PenilaianService {
         if (isNaN(tId)) {
             return {
                 ok: false,
-                status: 401,
+                status: 400,
                 error: "Invalid ID"
             }
         }
@@ -41,7 +41,7 @@ export default class PenilaianService {
         }
         return {
             ok: false,
-            status: 401,
+            status: 400,
             error: result.error
         }
     }

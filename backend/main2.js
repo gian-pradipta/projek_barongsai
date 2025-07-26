@@ -11,9 +11,9 @@ async function main() {
     keterampilan: 1,
     seragam: 1,
     time: 20,
-    kejuaraan_id: 1,
-    juri_id: "Juri 2",
-    nama_tim: "Tim Barongsai Hebat"
+    kejuaraan_id: 10,
+    juri_id: 5,
+    nama_tim: 15
   };
 
   try {
