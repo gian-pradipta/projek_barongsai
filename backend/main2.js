@@ -11,9 +11,9 @@ async function get() {
 
 async function main() {
   const form = {
-    sopan_santun: 21,
-    judul_alur: 2,
-    bentuk: 2,
+    sopan_santun: 10,
+    judul_alur: 9,
+    bentuk: 8,
     ekspresi: 2,
     musik: 1,
     tradisional: 1,
@@ -22,9 +22,10 @@ async function main() {
     keterampilan: 1,
     seragam: 1,
     time: 20,
-    kejuaraan_id: 10,
+    deduksi: 2,
+    kejuaraan_id: 13,
     juri_id: 1,
-    nama_tim: 15
+    nama_tim: 19
   };
 
   const turnamenPreparation = {
@@ -43,12 +44,14 @@ async function main() {
   }
 
   try {
-    const res = await fetch("http://localhost:3000/api/turnamen-and-tim/turnamen/status", {
-      method: "POST",
+    const res = await fetch("http://localhost:3000/api/penilaian/turnamen/13/tim/21", {
+      method: "PUT",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(setting)
+      body: JSON.stringify({
+        "deduksi": 2
+      })
     });
 
     if (!res.ok) {

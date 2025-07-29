@@ -6,75 +6,22 @@ export default class PenilaianRepository {
         this.db = db;
     }
 
-    getAllPenilaian(turnamenId : number) {
+    updateDeduksi(deduksi : number ,turnamenId : number, timId : number) {
         try {
-            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ?")
-            const data = stmt.all(turnamenId)
-            if (!data) {
-                return {
-                    status: false,
-                    error: "No Penilaian Found"
-                }
-            }
-            return {
-                status: true,
-                data: data
-            }
-        } catch (error : any) {
-            return {
-                status: false,
-                error: error.message
-            }
-        }
-    }
-
-    addPenilaian(formPenilaian : any) {
-        try {
-            const stmt = this.db.prepare(`INSERT INTO penilaian (
-                sopan_santun,
-                judul_alur,
-                bentuk,
-                ekspresi,
-                musik,
-                tradisional,
-                komposisi,
-                hasil_permainan,
-                keterampilan,
-                seragam,
-                time,
-                kejuaraan_id,
-                tim_id,
-                juri_id
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
-
-            console.log(stmt.source)
-            const result = stmt.run(
-                formPenilaian.sopan_santun,
-                formPenilaian.judul_alur,
-                formPenilaian.bentuk,
-                formPenilaian.ekspresi,
-                formPenilaian.musik,
-                formPenilaian.tradisional,
-                formPenilaian.komposisi,
-                formPenilaian.hasil_permainan,
-                formPenilaian.keterampilan,
-                formPenilaian.seragam,
-                formPenilaian.time,
-                formPenilaian.kejuaraan_id,
-                formPenilaian.nama_tim,
-                formPenilaian.juri_id,
-            );
-
+            const stmt = this.db.prepare(`UPDATE penilaian
+                SET deduksi = ?
+                WHERE kejuaraan_id = ? AND tim_id = ? 
+            `)
+            const result = stmt.run(deduksi, turnamenId, timId)
             if (result.changes <= 0) {
                 return {
                     status: false,
-                    error: "Failed to Insert Data"
+                    error: "Gagal update deduksi"
                 }
             }
             return {
                 status: true,
             }
-        
         } catch (error : any) {
             return {
                 status: false,
@@ -87,20 +34,20 @@ export default class PenilaianRepository {
         try {
             const stmt = this.db.prepare(`UPDATE penilaian 
                 SET sopan_santun = ?,
-                judul_alur = ?,
-                bentuk = ?,
-                ekspresi = ?,
-                musik = ?,
-                tradisional = ?,
-                komposisi = ?,
-                hasil_permainan = ?,
-                keterampilan = ?,
-                seragam = ?,
-                time = ?
+                    judul_alur = ?,
+                    bentuk = ?,
+                    ekspresi = ?,
+                    musik = ?,
+                    tradisional = ?,
+                    komposisi = ?,
+                    hasil_permainan = ?,
+                    keterampilan = ?,
+                    seragam = ?,
+                    time = ?,
                 WHERE 
-                kejuaraan_id = ? AND
-                tim_id = ? AND
-                juri_id = ?
+                    kejuaraan_id = ? AND
+                    tim_id = ? AND
+                    juri_id = ?
             `);
 
             const result = stmt.run(
@@ -138,32 +85,21 @@ export default class PenilaianRepository {
         }
     }
 
-    getPenilaian(turnamenId : number ,juriId : number) {
+    getPenilaian(turnamenId : number, juriId? : number, timId? : number) {
         try {
-            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ? AND juri_id = ?")
-            const data = stmt.get(turnamenId, juriId)
-            if (!data) {
-                return {
-                    status: false,
-                    error: "No Penilaian Found"
-                }
+            let query ="SELECT * FROM penilaian WHERE kejuaraan_id = ?"
+            const params : number[] = [turnamenId]
+            if (juriId !== undefined) {
+                query += " AND juri_id = ?";
+                params.push(juriId);
             }
-            return {
-                status: true,
-                data: data
-            }
-        } catch (error : any) {
-            return {
-                status: false,
-                error: error.message
-            }
-        }
-    }
 
-    getPenilaianOnTim(turnamenId : number, juriId : number, tim_id : number) {
-        try {
-            const stmt = this.db.prepare("SELECT * FROM penilaian WHERE kejuaraan_id = ? AND juri_id = ?AND tim_id = ?")
-            const data = stmt.get(turnamenId, juriId, tim_id)
+            if (timId !== undefined) {
+                query += " AND tim_id = ?";
+                params.push(timId);
+            }
+            const stmt = this.db.prepare(query)
+            const data = stmt.all(...params)
             if (!data) {
                 return {
                     status: false,

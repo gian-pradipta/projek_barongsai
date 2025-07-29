@@ -12,11 +12,14 @@ export default class PenilaianRoutes {
 
     public getRouter() {
         this.router.get("/", async (req, res) => {res.send("Hello")})
+        this.router.get("/turnamen/:turnamenId/tim", async (req, res) => {this.controller.getAllPenelitianGroupedByTim(req, res)})
+        this.router.get("/turnamen/:turnamenId/juri", async (req, res) => {this.controller.getAllPenelitianGroupedByJuri(req, res)})
         this.router.get("/turnamen/:turnamenId/juri/:juriId", async (req, res) => {this.controller.getPenelitian(req, res)})
-        this.router.get("/turnamen/:turnamenId/juri/:juriId/tim/:timId", async (req, res) => {this.controller.getPenelitianOnTim(req, res)})
-        this.router.get("/turnamen/:turnamenId", async (req, res) => {this.controller.getAllPenelitian(req, res)})
-        this.router.post("/", (req, res) => {this.controller.addPenilaian(req, res)})
+        this.router.get("/turnamen/:turnamenId/tim/:timId", async (req, res) => {this.controller.getPenelitianOnTim(req, res)})
+        this.router.get("/turnamen/:turnamenId/tim/:timId/juri/:juriId", async (req, res) => {this.controller.getPenelitianOnTim(req, res)})
+        // UPDATE
         this.router.put("/", (req, res) => {this.controller.updatePenilaian(req, res)})
+        this.router.put("/turnamen/:turnamenId/tim/:timId", async (req, res) => {this.controller.updateDeduksi(req, res)})
         return this.router;
     }
 }
