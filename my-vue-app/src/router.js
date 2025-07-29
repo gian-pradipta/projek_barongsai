@@ -9,7 +9,7 @@ const routes = [
     {path: "/turnamen", name:"turnamen", component: Home},
     {path: "/turnamen/:id", name:"juriSelections", component: Juri, props: true},
     {path: "/turnamen/:id/juri/:juriId", name:"juriBawah", component: JuriBawah},
-    {path: "/juri-atas", name:"juri-atas", component: Summary},
+    {path: "/turnamen/:id/juri-atas", name:"juriAtas", component: Summary},
 ]
 
 const router = createRouter(

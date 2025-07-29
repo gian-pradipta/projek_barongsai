@@ -1,159 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
+  <title>Socket.IO Test</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 </head>
 <body>
-    <div class="header">
-        <p>KEJURDA FOBI DIY 2025</p>
-        <p>BARONGSAI TRADISIONAL - KOTA JOGJA</p>
+    <h1>Helo</h1>
+    <div id="content">
+
     </div>
-    <div class="scoring">
-        <table class="scoring">
-            <tr>
-                <td>&nbsp;</td>
-                <td>JUDGE 1</td>
-                <td>JUDGE 2</td>
-                <td>JUDGE 3</td>
-                <td>JUDGE 4</td>
-                <td>JUDGE 5</td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td class="scoring-taolu-movement">TAOLU-MOVEMENT</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td class="scoring-deduction">DEDUCTION</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td class="scoring-total">TOTAL SCORE</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-        </table>
-    </div>
-    <div class="scoring-options">
-        <div class="taolu-and-deduction">
-            <p>TAOLU MOVEMENT</p>
-            <input type="text" class="taolu-input">
-            <p>DEDUCTION</p>
-            <div class="deduction-options">
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-            </div>
-        </div>
-        <div class="time-and-average">
-            <table>
-                <tr><td>TIME: 08.30</td></tr>
-                <tr><td>&nbsp;</td></tr>
-                <tr><td colspan="2">AVERAGE</td></tr>
-                <tr><td>MIDDLE</td>
-                    <td rowspan="2" class="average-score">
-                        9.30
-                    </td>
-                </tr>
-                <tr><td>THREE</td></tr>
-            </table>
-        </div>
-        <div class="misc-container">
-            <div class="scoring-status-container">
-                <div class="current-placing">
-                    <p>CURRENT PLACING</p>
-                    <p>1</p>
-                </div>
-                <div class="final-scoring">
-                    <p>FINAL SCORE</p>
-                    <p>09:30</p>
-                </div>
-            </div>
-            <div class="action-buttons">
-                <div>START</div>
-                <div>STOP</div>
-                <div>SUBMIT</div>
-                <div>NEXT</div>
-            </div>
-        </div>
-    </div>
+  <script>
+    const socket = io("http://localhost:3000");
+
+    async function fetchPenilaian() {
+      const url = "http://localhost:3000/api/penilaian/turnamen/10"
+      const data = await (await fetch(url)).json()
+      const content = document.getElementById("content")
+      content.innerHTML = JSON.stringify(data.data)
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const data = await (await fetch("http://localhost:3000/api/turnamen-and-tim/turnamen/status")).json()
+      console.log(data)
+    })
+
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+      socket.emit("chat message", "Hi from the browser!");
+    });
+
+    socket.on("update:penilaian", (msg) => {
+        const t = JSON.parse(msg)
+        console.log("Message from server:",t);
+        fetchPenilaian()
+    });
+
+    socket.on("refresh:curr_turnamen_status", async (msg) => {
+      const t = JSON.parse(msg)
+      console.log(t)
+      const data = await (await fetch(`http://localhost:3000/api/penilaian/turnamen/${t.curr_turnamen_id}/juri/2/tim/${t.curr_tim_id}`)).json()
+      console.log(data)
+    })
+  </script>
 </body>
 </html>

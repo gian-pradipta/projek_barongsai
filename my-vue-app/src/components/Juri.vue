@@ -7,12 +7,21 @@ const { id } = defineProps({
   id : String
 })
 
-const goToPage = (namaJuri, juriId) => {
+const goToJuriBawah = (juriId) => {
   router.push({
     name: "juriBawah",
     params: {
       id: id,
       juriId : juriId
+    }
+  })
+}
+
+const goToJuriAtas = () => {
+  router.push({
+    name: "juriAtas",
+    params: {
+      id: id,
     }
   })
 }
@@ -29,8 +38,9 @@ onMounted(async () => {
 </script>
 
 <template>
+  <button @click="goToJuriAtas()">Taolu</button>
   <div v-if="judges.length > 0">
-    <button v-for="judge of judges" @click="e => {goToPage(judge.nama, judge.id)}">{{ judge.nama }}</button>
+    <button v-for="judge of judges" @click="e => {goToJuriBawah(judge.id)}">{{ judge.nama }}</button>
   </div>
 </template>
 

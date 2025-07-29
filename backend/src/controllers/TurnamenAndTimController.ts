@@ -1,9 +1,21 @@
 import { Request, Response } from "express"
 import TurnamenAndTimService from "../service/TurnamenAndTimService";
 import { validationResult } from "express-validator";
+import { z } from "zod"
 
 export default class TurnamenAndTimController {
     private service : TurnamenAndTimService;
+    private prepareATurnamenSchema = z.object({
+        nama: z.string(),
+        jumlah_juri: z.number(),
+        tims: z.array(z.string())
+    })
+
+    private setCurrentTurnamentStatusSchema = z.object({
+        curr_tim_id: z.number(),
+        curr_turnamen_id: z.number()
+    })
+
     constructor(service : TurnamenAndTimService) {
         this.service = service;
     }
@@ -21,14 +33,44 @@ export default class TurnamenAndTimController {
         return res.status(response.status).json(response);
     }
 
-    async getTim(req : Request, res : Response) {
+    async getTurnamenInfo(req : Request, res : Response) {
         const id = req.params.kejuaraan_id
-        const response = this.service.getTim(id)
+        const response = this.service.getTurnamenInfo(id)
         return res.status(response.status).json(response);
     }
 
     async getTurnamen(req : Request, res : Response) {
         const response = this.service.getTurnamen()
         return res.status(response.status).json(response);
+    }
+
+    async prepareATurnamen(req : Request, res : Response) {
+        const parseResult = this.prepareATurnamenSchema.safeParse(req.body);
+        if (!parseResult.success) {
+            return res.status(400).json({
+                status: false,
+                error: z.treeifyError(parseResult.error).properties
+            });
+        } 
+        const response = this.service.prepareATurnamen(parseResult.data)
+        return res.status(response.status).json(response)
+    }
+
+
+    async setCurrentTurnamenStatus(req : Request, res : Response) {
+        const parseResult = this.setCurrentTurnamentStatusSchema.safeParse(req.body)
+        if (!parseResult.success) {
+            return res.status(400).json({
+                status: false,
+                error: z.treeifyError(parseResult.error).properties
+            });
+        }
+        const response = this.service.setCurrentTurnamenStatus(parseResult.data.curr_turnamen_id as number, parseResult.data.curr_tim_id as number)
+        return res.status(response.status).json(response)
+    }
+
+    async getCurrentTurnamenStatus(req: Request, res : Response) {
+        const response = this.service.getCurrentTurnamenStatus()
+        return res.status(response.status).json(response)
     }
 }

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router';
 import useJuri from '../composables/useJuri';
-
+import { io } from "socket.io-client"
 
 const route = useRoute();
 const namaJuri = ref("")
@@ -20,6 +20,19 @@ const hasilPermainan = ref(0);
 const keterampilan = ref(0);
 const seragam = ref(0);
 const { addPenilaian, getJuri } = useJuri()
+const currentTime = ref("")
+const socket = io("http://localhost:3000")
+
+onMounted(() => {
+    socket.on('connect', () => {
+        console.log('Connected:', socket.id)
+        socket.emit('chat message', 'Hello from Vue!')
+    })
+
+    socket.on('chat message', (msg) => {
+        console.log('Received message:', msg)
+    })
+})
 
 const submit = async () => {
     const form = {
