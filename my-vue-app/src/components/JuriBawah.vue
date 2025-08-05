@@ -23,12 +23,28 @@ const komposisi = ref(0);
 const hasilPermainan = ref(0) 
 const keterampilan = ref(0) 
 const seragam =  ref(0);
-const socket = io("http://localhost:3000")
+const URL = import.meta.env.VITE_URL;
+const socket = io(URL)
 
 onMounted(async () => {
     socket.on('connect', async () => {
         console.log('Connected:', socket.id);
         socket.emit('chat message', 'Hello from Vue!');
+        (await getCurrStatus());
+        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+        sopanSantun.value = penilaianTimByJuri.value.sopan_santun
+        bentuk.value = penilaianTimByJuri.value.bentuk
+        judulAlur.value = penilaianTimByJuri.value.judul_alur
+        ekspresi.value = penilaianTimByJuri.value.ekspresi
+        musik.value = penilaianTimByJuri.value.musik
+        tradisional.value = penilaianTimByJuri.value.tradisional
+        komposisi.value = penilaianTimByJuri.value.komposisi
+        hasilPermainan.value = penilaianTimByJuri.value.hasil_permainan
+        keterampilan.value = penilaianTimByJuri.value.keterampilan
+        seragam.value = penilaianTimByJuri.value.seragam
+    });
+
+    socket.on('refresh:curr_turnamen_status', async () => {
         (await getCurrStatus());
         (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
         sopanSantun.value = penilaianTimByJuri.value.sopan_santun

@@ -30,8 +30,9 @@ const goToJuriAtas = () => {
 
 const judges = ref([])
 
+const URL = import.meta.env.VITE_URL;
 onMounted(async () => {
-  const data = await (await fetch(`http://localhost:3000/api/judges`)).json();
+  const data = await (await fetch(`${URL}api/judges`)).json();
   if (data.ok) {
     judges.value = data.judges;
   }

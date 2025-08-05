@@ -2,14 +2,14 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTimer } from '../composables/useTimer';
 import { io } from 'socket.io-client';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useTurnamenAndTim } from '../composables/useTurnamenAndTim';
 import usePenilaian from '../composables/usePenilaian';
 
 const {start, stop, ms, m, s} = useTimer()
 const timer = computed(() => `${String(Math.floor(m.value)).padStart(2, "0")}:${String(Math.floor(s.value % 60)).padStart(2, "0")}:${String(Math.floor(ms.value/10)).padStart(2, "0")}`);
 const { setCurrStatus, getTurnamenInfo, t_nama, getCurrStatus, curr_tim_id, curr_turnamen_id, curr_tims  } = useTurnamenAndTim()
-const { getPenilaianGroupedByJuri, getPenilaianGroupedByTim, penilaian, penilaianGroupedByTim,updateDeduksi, updateKeterampilan } = usePenilaian()
+const { getPenilaianGroupedByJuri, getPenilaianGroupedByTim, penilaian, penilaianGroupedByTim,updateDeduksi, updateKeterampilan, removeDeduksi } = usePenilaian()
 const scorings = ["sopan_santun", "judul_alur", "bentuk", "ekspresi", "musik", "tradisional", "komposisi", "hasil_permainan", "keterampilan", "seragam", "deduksi","final_score"]
 const tId = computed(() => curr_turnamen_id.value)
 const keterampilan = ref(0)
@@ -45,7 +45,8 @@ const jumlahHijau = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.v
 const jumlahHitam = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]].penilaian[0].hitam)
 const jumlahMerah = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]].penilaian[0].merah)
 
-const socket = io("http://localhost:3000")
+const URL = import.meta.env.VITE_URL;
+const socket = io(URL)
 onMounted( async () => {
     (await getCurrStatus());
     getTurnamenInfo(tId.value);
@@ -93,6 +94,13 @@ const submitDeduksi = async (warna) => {
     getPenilaianGroupedByJuri(tId.value);
 }
 
+const rmDeduksi = async (warna) => {
+    (await removeDeduksi(curr_turnamen_id.value, curr_tims.value[curr_tim_id.value], warna));
+    getTurnamenInfo(tId.value);
+    getPenilaianGroupedByTim(tId.value);
+    getPenilaianGroupedByJuri(tId.value);
+}
+
 const submitKeterampilan = async () => {
     const k = keterampilan.value == "" ? 0 : keterampilan.value;
     (await updateKeterampilan(curr_turnamen_id.value, curr_tims.value[curr_tim_id.value], k));
@@ -101,22 +109,29 @@ const submitKeterampilan = async () => {
     getPenilaianGroupedByJuri(tId.value);
 }
 
+const router  = useRouter()
+const toRanking = () => {
+    router.push({
+        name: "rank",
+    })
+}
+
 </script>
 
 <template>
     <div class="body">
     <div class="header">
-        <p>{{ t_nama }}</p>
+        <p>{{ t_nama.toUpperCase() }}</p>
         <p>BARONGSAI TRADISIONAL - KOTA JOGJA</p>
     </div>
     <div class="scoring">
         <table>
             <tr>
-                <td v-if="penilaianGroupedByTim.tim && curr_tims && curr_tim_id !== undefined">{{ penilaianGroupedByTim.tim[curr_tims[curr_tim_id]].penilaian[0].tim_nama }}</td>
+                <td v-if="penilaianGroupedByTim.tim && curr_tims && curr_tim_id !== undefined" style="background-color: darkblue; color: yellow;">{{ penilaianGroupedByTim.tim[curr_tims[curr_tim_id]].penilaian[0].tim_nama.toUpperCase() }}</td>
                 <td v-for="(j, i) in penilaian.juri">{{ juriMap[i] }}</td>
             </tr>
             <tr v-for="scoring in scorings">
-                <td>{{ scoringMap[scoring] }}</td>
+                <td :style="scoring == 'final_score' ?  {color: 'yellow', backgroundColor:'darkblue'} : {}">{{ scoringMap[scoring] }}</td>
                 <td :class="scoring" v-for="(j, i) in penilaian.juri">{{ Math.floor(j[curr_tim_id][scoring] * 100) / 100 }}</td>
             </tr>
         </table>
@@ -127,19 +142,19 @@ const submitKeterampilan = async () => {
             <input type="number" class="taolu-input" :value="keterampilan" @input="(e) => {validateInput(e); keterampilan = e.target.value; submitKeterampilan(e.target.value);}" >
             <p>DEDUCTION</p>
             <div class="deduction-options">
-                <div @dblclick="submitDeduksi('hijau')"></div>
-                <div @dblclick="submitDeduksi('kuning')"></div>
-                <div @dblclick="submitDeduksi('hitam')"></div>
-                <div @dblclick="submitDeduksi('merah')"></div>
+                <div style="cursor: pointer;" @dblclick="submitDeduksi('hijau')"></div>
+                <div style="cursor: pointer;" @dblclick="submitDeduksi('kuning')"></div>
+                <div style="cursor: pointer;" @dblclick="submitDeduksi('hitam')"></div>
+                <div style="cursor: pointer;" @dblclick="submitDeduksi('merah')"></div>
             </div>
             <div style="display: flex; min-width: 200px; max-width: 300px;">
-                <div style="background-color: green;" class="button-deduction" v-for="h in jumlahHijau">
+                <div style="background-color: green; cursor: pointer;" class="button-deduction" v-for="h in jumlahHijau" @click="rmDeduksi('hijau')">
                 </div>
-                <div style="background-color: yellow;" class="button-deduction" v-for="h in jumlahKuning">
+                <div style="background-color: yellow; cursor: pointer;" class="button-deduction" v-for="h in jumlahKuning" @click="rmDeduksi('kuning')">
                 </div>
-                <div style="background-color: black;" class="button-deduction" v-for="h in jumlahHitam">
+                <div style="background-color: black; cursor: pointer;" class="button-deduction" v-for="h in jumlahHitam"  @click="rmDeduksi('hitam')">
                 </div>
-                <div style="background-color: red;" class="button-deduction" v-for="h in jumlahMerah">
+                <div style="background-color: red; cursor: pointer;" class="button-deduction" v-for="h in jumlahMerah"  @click="rmDeduksi('merah')">
                 </div>
             </div>
         </div>
@@ -180,11 +195,11 @@ const submitKeterampilan = async () => {
                 </div>
             </div>
             <div class="action-buttons">
-                <div @click="start">START</div>
-                <div @click="stop">STOP</div>
-                <div>SUBMIT</div>
-                <div @click="next">NEXT</div>
-                <div @click="prev">PREV</div>
+                <div @click="start" style="cursor: pointer;">START</div>
+                <div @click="stop" style="cursor: pointer;">STOP</div>
+                <div @click="toRanking" style="cursor: pointer;">SUBMIT</div>
+                <div @click="next" style="cursor: pointer;">NEXT</div>
+                <div @click="prev" style="cursor: pointer;">PREV</div>
             </div>
         </div>
     </div>

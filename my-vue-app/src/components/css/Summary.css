@@ -1,8 +1,10 @@
 .body {
-  height: 100vh;
+  min-height: 100vh;
+  min-width: 100vw;
   background-color: darkblue;
   font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
   color: white;
+  overflow: auto;
 }
 
 .deduksi {
@@ -26,8 +28,9 @@
 }
 .scoring table tr td {
   text-align: center;
-  width: 10em;
+  width: auto;
   height: 2em;
+  padding: 0 2em;
   background-color: white;
 }
 .scoring table tr:nth-child(1) td {

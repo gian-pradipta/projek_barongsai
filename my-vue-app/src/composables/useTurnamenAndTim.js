@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 
 export function useTurnamenAndTim() {
-    const URL = "http://localhost:3000/";
+    const URL = import.meta.env.VITE_URL;
     const turnamens = ref([])
     const t_nama = ref("")
     const tims = ref([])

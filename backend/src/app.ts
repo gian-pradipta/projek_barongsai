@@ -15,8 +15,12 @@ import TurnamenAndTimController from "./controllers/TurnamenAndTimController";
 import TurnamenAndTimRoutes from "./routes/TurnamenAndTimRoutes";
 import TurnamenAndTimService from "./service/TurnamenAndTimService";
 import TurnamenAndTimRepository from "./repositories/TurnamenAndTimRepository";
+import dotenv from "dotenv"
+
+dotenv.config()
 
 const app : Express = express();
+const URL = process.env.URL;
 const PORT = 3000;
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -50,7 +54,7 @@ function main() {
     app.use("/api/judges", juriRoutes.getRouter())
     app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter())
     server.listen(PORT, () => {
-        console.log(`Server is running on http://localhost:${PORT}`)
+        console.log(`Server is running on ${URL}`)
     })
 }
 

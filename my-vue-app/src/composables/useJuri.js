@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 
 export default function useJuri() {
-    const URL = "http://localhost:3000/";
+    const URL = import.meta.env.VITE_URL;
 
     const addPenilaian = async (form) => {
         try {

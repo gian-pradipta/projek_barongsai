@@ -1,7 +1,7 @@
 import { computed, ref, warn } from "vue";
 
 export default function usePenilaian() {
-    const URL = "http://localhost:3000/";
+    const URL = import.meta.env.VITE_URL;
     const penilaian = ref([])
     const penilaianGroupedByTim = ref([])
     const penilaianTimByJuri = ref({})
@@ -66,7 +66,23 @@ export default function usePenilaian() {
                 },
                 body: JSON.stringify((form))
             })).json();
-            // console.log(form)
+            console.log(data)
+        } catch (error) {
+            console.log(error) 
+        }
+    }
+
+    const removeDeduksi = async (turnamenId, timId, warna) => {
+        try {
+            const form = {hijau: warna == "hijau" ? -1 : 0 ,kuning:  warna == "kuning" ? -1 : 0,hitam: warna == "hitam" ? -1 : 0,merah: warna == "merah" ? -1 : 0}
+            console.log(JSON.stringify(form))
+            const data = await (await fetch(`${URL}api/penilaian/turnamen/${turnamenId}/tim/${timId}`, {
+                method: "PUT",
+                headers : {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify((form))
+            })).json();
             console.log(data)
         } catch (error) {
             console.log(error) 
@@ -89,6 +105,6 @@ export default function usePenilaian() {
         }
     }
     return {
-        updatePenilaian, getPenilaianGroupedByJuri, penilaian, penilaianGroupedByTim, getPenilaianGroupedByTim, getPenilaianTimByJuri, penilaianTimByJuri, updateDeduksi, updateKeterampilan 
+        updatePenilaian, getPenilaianGroupedByJuri, penilaian, penilaianGroupedByTim, getPenilaianGroupedByTim, getPenilaianTimByJuri, penilaianTimByJuri, updateDeduksi, updateKeterampilan, removeDeduksi
     }
 }
