@@ -51,7 +51,27 @@ export default class PenilaianController {
         const body = req.body;
         const timId = req.params.timId
         const turnamenId = req.params.turnamenId
-        if (!body.deduksi) {
+            // return res.status(200).json({
+            //     ok: true,
+            //     status: 200,
+            //     data: body
+            // })
+        if (isNaN(Number(timId)) || isNaN(Number(turnamenId)) ) {
+            return res.status(400).json({
+                ok: false,
+                status: 400,
+                error: "Invalid timId or turnamenId"
+            })
+        }
+        const response = this.service.updateDeduksi(body, Number(turnamenId), Number(timId))
+        return res.status(response.status).json(response);
+    }
+
+    async updateKeterampilan(req : Request, res : Response) {
+        const body = req.body;
+        const timId = req.params.timId
+        const turnamenId = req.params.turnamenId
+        if (body.keterampilan === undefined) {
             return res.status(400).json({
                 ok: false,
                 status: 400,
@@ -65,7 +85,7 @@ export default class PenilaianController {
                 error: "Invalid timId or turnamenId"
             })
         }
-        const response = this.service.updateDeduksi(Number(body.deduksi), Number(turnamenId), Number(timId))
+        const response = this.service.updateKeterampilan(Number(body.keterampilan), Number(turnamenId), Number(timId))
         return res.status(response.status).json(response);
     }
 }

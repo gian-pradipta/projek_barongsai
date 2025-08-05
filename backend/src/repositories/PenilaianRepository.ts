@@ -1,4 +1,5 @@
 import { Database } from "better-sqlite3";
+import { Deduksi } from "../types/PenilaianTypes";
 
 export default class PenilaianRepository {
     private db : Database;
@@ -6,17 +7,44 @@ export default class PenilaianRepository {
         this.db = db;
     }
 
-    updateDeduksi(deduksi : number ,turnamenId : number, timId : number) {
+    updateDeduksi(deduksi : Deduksi ,turnamenId : number, timId : number) {
         try {
             const stmt = this.db.prepare(`UPDATE penilaian
-                SET deduksi = ?
+                SET merah = merah + ?,
+                    kuning = kuning + ?,
+                    hijau = hijau + ?,
+                    hitam  = hitam + ?
+                WHERE kejuaraan_id = ? AND tim_id = ? 
+            `)
+            const result = stmt.run(deduksi.merah,deduksi.kuning,deduksi.hijau, deduksi.hitam, turnamenId, timId)
+            if (result.changes <= 0) {
+                return {
+                    status: false,
+                    error: "Gagal update deduksi"
+                }
+            }
+            return {
+                status: true,
+            }
+        } catch (error : any) {
+            return {
+                status: false,
+                error: error.message
+            }
+        }
+    }
+
+    updateKeterampilan(deduksi : number ,turnamenId : number, timId : number) {
+        try {
+            const stmt = this.db.prepare(`UPDATE penilaian
+                SET keterampilan = ?
                 WHERE kejuaraan_id = ? AND tim_id = ? 
             `)
             const result = stmt.run(deduksi, turnamenId, timId)
             if (result.changes <= 0) {
                 return {
                     status: false,
-                    error: "Gagal update deduksi"
+                    error: "Gagal update keterampilan"
                 }
             }
             return {
@@ -43,13 +71,12 @@ export default class PenilaianRepository {
                     hasil_permainan = ?,
                     keterampilan = ?,
                     seragam = ?,
-                    time = ?,
+                    time = ?
                 WHERE 
                     kejuaraan_id = ? AND
                     tim_id = ? AND
                     juri_id = ?
             `);
-
             const result = stmt.run(
                 formPenilaian.sopan_santun,
                 formPenilaian.judul_alur,
@@ -70,7 +97,7 @@ export default class PenilaianRepository {
             if (result.changes <= 0) {
                 return {
                     status: false,
-                    error: "Failed to Insert Data"
+                    error: "Failed to Update Data"
                 }
             }
             return {
@@ -87,15 +114,17 @@ export default class PenilaianRepository {
 
     getPenilaian(turnamenId : number, juriId? : number, timId? : number) {
         try {
-            let query ="SELECT * FROM penilaian WHERE kejuaraan_id = ?"
+            let query =`SELECT penilaian.*, tim.nama as tim_nama, juri.nama as juri_nama
+            FROM penilaian INNER JOIN tim ON penilaian.tim_id = tim.id
+            INNER JOIN juri ON penilaian.juri_id = juri.id 
+            WHERE penilaian.kejuaraan_id = ?`
             const params : number[] = [turnamenId]
             if (juriId !== undefined) {
-                query += " AND juri_id = ?";
+                query += " AND penilaian.juri_id = ?";
                 params.push(juriId);
             }
-
             if (timId !== undefined) {
-                query += " AND tim_id = ?";
+                query += " AND penilaian.tim_id = ?";
                 params.push(timId);
             }
             const stmt = this.db.prepare(query)

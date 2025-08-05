@@ -1,11 +1,13 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router';
+import usePenilaian from '../composables/usePenilaian';
 
 const router = useRouter();
 const { id } = defineProps({
   id : String
 })
+const { getPenilaianGroupedByJuri, penilaian } = usePenilaian()
 
 const goToJuriBawah = (juriId) => {
   router.push({
@@ -33,6 +35,9 @@ onMounted(async () => {
   if (data.ok) {
     judges.value = data.judges;
   }
+  (await getPenilaianGroupedByJuri(id))
+  const jumlahJuri = Object.keys(penilaian.value.juri).length
+  judges.value.splice(jumlahJuri - judges.value.length)
 })
 
 </script>

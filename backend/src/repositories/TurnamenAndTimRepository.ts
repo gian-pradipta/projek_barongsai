@@ -30,6 +30,82 @@ export default class TurnamenAndTimRepository {
         }
     }
 
+    getCurrStatus() {
+        try {
+            const stmt = this.db.prepare("SELECT curr_tim_id, curr_turnamen_id FROM curr_status LIMIT 1")
+            type ResultObject = {
+                curr_tim_id: number,
+                curr_turnamen_id: number,
+                tims : number[] 
+            };
+            type Tim = 
+                {
+                    id : number
+                }
+            const data = stmt.get() as ResultObject
+            const stmt2 = this.db.prepare("SELECT id FROM tim WHERE kejuaraan_id = ?")
+            const tims = stmt2.all(data.curr_turnamen_id) as Tim[]
+            data.tims = tims.map(tim => tim.id) 
+            return {
+                status: true,
+                data: data
+            }
+        } catch (error : any) {
+            return {
+                status: false,
+                error: error.message
+            }
+        }
+    }
+
+    setCurrStatus(curr_turnamen_id: number, curr_tim_id: number) {
+        try {
+            type Count = { sum: number };
+            const jumlah = this.db.prepare("SELECT COUNT(*) AS sum FROM curr_status").get() as Count;
+            if (jumlah.sum <= 0) {
+                const stmt = this.db.prepare(`
+                    INSERT INTO curr_status (curr_turnamen_id, curr_tim_id) 
+                    VALUES (?, ?)
+                `);
+                const res = stmt.run(curr_turnamen_id, curr_tim_id);
+
+                if (res.changes <= 0) {
+                    return {
+                        status: false,
+                        error: "Failed to insert data"
+                    };
+                }
+                return {
+                    status: true,
+                    lastId: res.lastInsertRowid
+                };
+            } else {
+                const stmt = this.db.prepare(`
+                    UPDATE curr_status 
+                    SET curr_turnamen_id = ?, curr_tim_id = ?
+                `);
+                const res = stmt.run(curr_turnamen_id, curr_tim_id);
+                if (res.changes <= 0) {
+                    return {
+                        status: false,
+                        error: "Failed to update data"
+                    };
+                }
+                return {
+                    status: true,
+                    message: "Updated successfully"
+                };
+            }
+
+        } catch (error: any) {
+            return {
+                status: false,
+                error: error.message
+            };
+        }
+    }
+
+
     getTurnamenInfo(kejuaraan_id : number) {
         try {
             const stmt = this.db.prepare(`

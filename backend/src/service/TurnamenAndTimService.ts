@@ -1,50 +1,57 @@
+import { error } from "console";
 import TurnamenAndTimRepository from "../repositories/TurnamenAndTimRepository";
 import { DefaultEventsMap, Server } from "socket.io";
 
 export default class TurnamenAndTimService {
     private io : Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>
     private repo : TurnamenAndTimRepository
-    private currTurnamenId : number = 0;
-    private currTimId : number = 0
-
+    private tims : number[] = []
     constructor(repo : TurnamenAndTimRepository, io : Server<DefaultEventsMap, DefaultEventsMap, any>) {
         this.io = io
         this.repo = repo
     }
 
     setCurrentTurnamenStatus(currTurnamenId : number, currTimId : number) {
-        this.currTimId = currTimId
-        this.currTurnamenId = currTurnamenId
+        const res = this.repo.setCurrStatus(currTurnamenId, currTimId)
+        if (res.error) {
+            return {
+                ok: false,
+                status: 400,
+                error: res.error
+            }
+        }
         this.io.emit("refresh:curr_turnamen_status", 
         JSON.stringify({
                 curr_tim_id: currTimId,
-                curr_turnamen_id: currTurnamenId
+                curr_turnamen_id: currTurnamenId,
         }))
         return {
             ok: true,
             status: 200,
             data: {
                 curr_tim_id: currTimId,
-                curr_turnamen_id: currTurnamenId
+                curr_turnamen_id: currTurnamenId,
             }
         }
     }
 
     getCurrentTurnamenStatus() {
-        if (this.currTurnamenId == 0 || this.currTimId == 0) {
+        const res = this.repo.getCurrStatus()
+        if (res.data) {
             return {
-                ok: false,
-                status: 400,
-                error: "Current Status has not been initiated yet"
+                ok: true,
+                status: 200,
+                data: {
+                    curr_tim_id: res.data.curr_tim_id,
+                    curr_turnamen_id: res.data.curr_turnamen_id,
+                    tims: res.data.tims
+                }
             }
         }
         return {
-            ok: true,
-            status: 200,
-            data: {
-                curr_tim_id: this.currTimId,
-                curr_turnamen_id: this.currTurnamenId 
-            }
+            ok: false,
+            status: 400,
+            error: res.error
         }
     }
 

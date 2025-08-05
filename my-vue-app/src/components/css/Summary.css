@@ -1,13 +1,12 @@
-* {
-  padding: 0;
-  margin: 0;
-}
-
 .body {
   height: 100vh;
   background-color: darkblue;
   font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
   color: white;
+}
+
+.deduksi {
+    color: red;
 }
 
 .header {
@@ -115,3 +114,9 @@
   background-color: white;
   color: red;
 }/*# sourceMappingURL=style.css.map */
+
+.button-deduction {
+  border-radius: 100%;
+  padding: 0.5em;
+  margin: 0.1em;
+}

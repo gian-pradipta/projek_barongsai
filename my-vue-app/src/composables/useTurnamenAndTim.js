@@ -5,10 +5,15 @@ export function useTurnamenAndTim() {
     const turnamens = ref([])
     const t_nama = ref("")
     const tims = ref([])
-    const addTurnamenAndTim = async (body) => {
+    const curr_tim_id = ref(0)
+    const curr_turnamen_id = ref(0)
+    const curr_tims = ref([])
+
+    const prepareATurnamen = async (body) => {
         try {
+            console.log(body)
             const resp = await fetch(
-                `${URL}api/turnamen-and-tim`,
+                `${URL}api/turnamen-and-tim/turnamen`,
                 {
                     method: "POST",
                     headers: {
@@ -51,7 +56,49 @@ export function useTurnamenAndTim() {
         }
     }
 
+    const setCurrStatus = async (turnamen_id, tim_id, tims) => {
+        try {
+            const resp = await fetch(
+                `${URL}api/turnamen-and-tim/turnamen/status`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        curr_tim_id : tim_id,
+                        curr_turnamen_id : turnamen_id,
+                        tims: tims
+                    })
+                }
+            )
+            const data = await resp.json();
+            console.log(data)
+            curr_tim_id.value = data.data.curr_tim_id
+            curr_turnamen_id.value = data.data.curr_turnamen_id
+            curr_tims.value = data.data.tims
+            console.log(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const getCurrStatus = async () => {
+        try {
+            const resp = await fetch(
+                `${URL}api/turnamen-and-tim/turnamen/status`,
+            )
+            const data = await resp.json();
+            curr_tim_id.value = data.data.curr_tim_id
+            curr_turnamen_id.value = data.data.curr_turnamen_id
+            curr_tims.value = data.data.tims
+            console.log(data)
+        } catch (error) {
+            console.log(error.message) 
+        }
+    }
+
     return {
-        addTurnamenAndTim, turnamens, getTurnamenInfo, tims, t_nama, getTurnamen
+        prepareATurnamen, turnamens, getTurnamenInfo, tims, t_nama, getTurnamen, setCurrStatus,
+        getCurrStatus, curr_tim_id, curr_turnamen_id, curr_tims
     }
 }

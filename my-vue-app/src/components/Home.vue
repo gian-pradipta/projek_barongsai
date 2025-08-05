@@ -4,13 +4,11 @@ import NumberUtils from '../utils/NumberUtils/NumberUtils';
 import { useTurnamenAndTim } from '../composables/useTurnamenAndTim';
 import { useRouter } from 'vue-router';
 
+const { prepareATurnamen, getTurnamen, turnamens, getTurnamenInfo, tims, setCurrStatus } = useTurnamenAndTim()
 const namaTurnamen = ref("")
 const jumlahTim = ref(5);
-const clip = NumberUtils.clip
-const { addTurnamenAndTim, getTurnamen, turnamens } = useTurnamenAndTim()
-
 const teamNames = ref([])
-const availTurnamen = ref([])
+const jumlahJuri = ref(5)
 
 watch(jumlahTim, (newJumlah) => {
   const newLength = Number(newJumlah)
@@ -25,7 +23,10 @@ onMounted(() => {
 })
 
 const router  = useRouter()
-const goToPage = (turnamenId) => {
+const goToPage = async (turnamenId) => {
+    (await getTurnamenInfo(turnamenId));
+    const teams = tims.value.map(tim => tim.t_id);
+    (await setCurrStatus(turnamenId, 0, teams));
     router.push({
         name: "juriSelections",
         params: {
@@ -34,16 +35,16 @@ const goToPage = (turnamenId) => {
     })
 }
 
-const sumbit = (e) => {
+const sumbit = async (e) => {
     const names = teamNames.value.filter(name => {
         return name
     })
     const data = {
-        nama_turnamen: namaTurnamen.value,
-        tim: names
-    }
-    addTurnamenAndTim(data);
-    
+        nama: namaTurnamen.value,
+        jumlah_juri: Number(jumlahJuri.value),
+    };
+    (await prepareATurnamen(data));
+    getTurnamen();
 }
 
 
@@ -53,7 +54,12 @@ const sumbit = (e) => {
     <div>
         <h1>Masukkan Nama Turnamen</h1>
         <input @change="(e) => {namaTurnamen = e.target.value;}" type="text" :value="namaTurnamen">
-        
+        <div class="jumlah-juri">
+            <h2>Masukkan Jumlah Juri</h2> 
+            <div>
+                <input @change="(e) => {jumlahJuri = e.target.value}" type="number" :value="jumlahJuri">
+            </div>
+        </div>        
         <div class="teams">
             <h2>Masukkan Nama tim</h2> 
             <div v-for="n in Number(jumlahTim)">

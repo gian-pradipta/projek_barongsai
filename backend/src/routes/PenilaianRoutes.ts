@@ -20,6 +20,7 @@ export default class PenilaianRoutes {
         // UPDATE
         this.router.put("/", (req, res) => {this.controller.updatePenilaian(req, res)})
         this.router.put("/turnamen/:turnamenId/tim/:timId", async (req, res) => {this.controller.updateDeduksi(req, res)})
+        this.router.put("/turnamen/:turnamenId/tim/:timId/keterampilan", async (req, res) => {this.controller.updateKeterampilan(req, res)})
         return this.router;
     }
 }

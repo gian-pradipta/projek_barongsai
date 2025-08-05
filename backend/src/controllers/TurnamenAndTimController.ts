@@ -13,7 +13,8 @@ export default class TurnamenAndTimController {
 
     private setCurrentTurnamentStatusSchema = z.object({
         curr_tim_id: z.number(),
-        curr_turnamen_id: z.number()
+        curr_turnamen_id: z.number(),
+        tims: z.array(z.number()).optional()
     })
 
     constructor(service : TurnamenAndTimService) {

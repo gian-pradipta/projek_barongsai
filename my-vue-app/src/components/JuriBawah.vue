@@ -1,32 +1,46 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router';
 import useJuri from '../composables/useJuri';
 import { io } from "socket.io-client"
+import usePenilaian from '../composables/usePenilaian';
+import { useTurnamenAndTim } from '../composables/useTurnamenAndTim';
 
 const route = useRoute();
 const namaJuri = ref("")
 const juriId = route.params.juriId;
-const kejuaraanId = route.params.id
+const { getJuri } = useJuri()
+const { updatePenilaian, getPenilaianTimByJuri, penilaianTimByJuri } = usePenilaian()
+const { getCurrStatus, curr_tim_id, curr_turnamen_id, curr_tims } = useTurnamenAndTim()
 
 const sopanSantun = ref(0);
-const judulAlur  = ref(0);
-const bentuk = ref(0);
+const judulAlur  =  ref(0);
+const bentuk = ref(0) 
 const ekspresi = ref(0);
-const musik = ref(0);
-const tradisional = ref(0);
+const musik = ref(0) 
+const tradisional =  ref(0);
 const komposisi = ref(0);
-const hasilPermainan = ref(0);
-const keterampilan = ref(0);
-const seragam = ref(0);
-const { addPenilaian, getJuri } = useJuri()
-const currentTime = ref("")
+const hasilPermainan = ref(0) 
+const keterampilan = ref(0) 
+const seragam =  ref(0);
 const socket = io("http://localhost:3000")
 
-onMounted(() => {
-    socket.on('connect', () => {
-        console.log('Connected:', socket.id)
-        socket.emit('chat message', 'Hello from Vue!')
+onMounted(async () => {
+    socket.on('connect', async () => {
+        console.log('Connected:', socket.id);
+        socket.emit('chat message', 'Hello from Vue!');
+        (await getCurrStatus());
+        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+        sopanSantun.value = penilaianTimByJuri.value.sopan_santun
+        bentuk.value = penilaianTimByJuri.value.bentuk
+        judulAlur.value = penilaianTimByJuri.value.judul_alur
+        ekspresi.value = penilaianTimByJuri.value.ekspresi
+        musik.value = penilaianTimByJuri.value.musik
+        tradisional.value = penilaianTimByJuri.value.tradisional
+        komposisi.value = penilaianTimByJuri.value.komposisi
+        hasilPermainan.value = penilaianTimByJuri.value.hasil_permainan
+        keterampilan.value = penilaianTimByJuri.value.keterampilan
+        seragam.value = penilaianTimByJuri.value.seragam
     })
 
     socket.on('chat message', (msg) => {
@@ -47,11 +61,17 @@ const submit = async () => {
         keterampilan: keterampilan.value,
         seragam: seragam.value,
         time: 20,
-        kejuaraan_id: kejuaraanId,
+        kejuaraan_id: curr_turnamen_id.value,
         juri_id: juriId,
-        nama_tim: "Tim Barongsai Hebat"
+        nama_tim: curr_tims.value[curr_tim_id.value]
     }
-    addPenilaian(form);
+    for (const key in form) {
+        if (form[key] == "") {
+            form[key] = 0;
+        }
+    }
+    console.log(form);
+    updatePenilaian(form);
 }
 
 onMounted(() => {
@@ -92,61 +112,61 @@ const validateInput = (e) => {
                     <td>
                         01. Supan Santun
                     </td>
-                    <td><input @input="(e) => {validateInput(e); sopanSantun = e.target.value;}" type="number" :value="sopanSantun"></td>
+                    <td><input @input="(e) => {validateInput(e); sopanSantun = e.target.value; submit()}" type="number" :value="sopanSantun"></td>
                 </tr>
                 <tr>
                     <td>
                         02. Judul Alur
                     </td>
-                    <td><input @input="(e) => {validateInput(e); judulAlur = e.target.value;}" type="number" :value="judulAlur"></td>
+                    <td><input @input="(e) => {validateInput(e); judulAlur = e.target.value; ; submit()}" type="number" :value="judulAlur"></td>
                 </tr>
                 <tr>
                     <td>
                         03. Bentuk
                     </td>
-                    <td><input @input="(e) => {validateInput(e); bentuk = e.target.value;}" type="number" :value="bentuk"></td>
+                    <td><input @input="(e) => {validateInput(e); bentuk = e.target.value; ; submit()}" type="number" :value="bentuk"></td>
                 </tr>
                 <tr>
                     <td>
                         04. Expresi
                     </td>
-                    <td><input @input="(e) => {validateInput(e); ekspresi= e.target.value;}" type="number" :value="ekspresi"></td>
+                    <td><input @input="(e) => {validateInput(e); ekspresi= e.target.value; submit()}" type="number" :value="ekspresi"></td>
                 </tr>
                 <tr>
                     <td>
                         05. Musik
                     </td>
-                    <td><input @input="(e) => {validateInput(e); musik = e.target.value;}" type="number" :value="musik"></td>
+                    <td><input @input="(e) => {validateInput(e); musik = e.target.value ; submit()}" type="number" :value="musik"></td>
                 </tr>
                 <tr>
                     <td>
                         06. Tradisional
                     </td>
-                    <td><input @input="(e) => {validateInput(e); tradisional = e.target.value;}" type="number" :value="tradisional"></td>
+                    <td><input @input="(e) => {validateInput(e); tradisional = e.target.value ; submit()}" type="number" :value="tradisional"></td>
                 </tr>
                 <tr>
                     <td>
                         07. Komposisi
                     </td>
-                    <td><input @input="(e) => {validateInput(e); komposisi = e.target.value;}" type="number" :value="komposisi"></td>
+                    <td><input @input="(e) => {validateInput(e); komposisi = e.target.value; submit()}" type="number" :value="komposisi"></td>
                 </tr>
                 <tr>
                     <td>
                         08. Hasil Permainan
                     </td>
-                    <td><input @input="(e) => {validateInput(e); hasilPermainan = e.target.value;}" type="number" :value="hasilPermainan"></td>
+                    <td><input @input="(e) => {validateInput(e); hasilPermainan = e.target.value; submit()}" type="number" :value="hasilPermainan"></td>
                 </tr>
                 <tr>
                     <td>
                         09. Keterampilan (TAOLU atau input)
                     </td>
-                    <td>0.0</td>
+                    <td>{{ keterampilan }}</td>
                 </tr>
                 <tr>
                     <td>
                         10. Seragam
                     </td>
-                    <td><input @input="(e) => {validateInput(e); seragam = e.target.value;}" type="number" :value="seragam"></td>
+                    <td><input @input="(e) => {validateInput(e); seragam = e.target.value; submit()}" type="number" :value="seragam"></td>
                 </tr>
             </tbody>
         </table>
