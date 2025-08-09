@@ -8,7 +8,10 @@ export default class TurnamenAndTimController {
     private prepareATurnamenSchema = z.object({
         nama: z.string(),
         jumlah_juri: z.number(),
-        tims: z.array(z.string())
+        tims: z.array(z.object({
+            nama: z.string(),
+            noc: z.string()
+        }))
     })
 
     private setCurrentTurnamentStatusSchema = z.object({

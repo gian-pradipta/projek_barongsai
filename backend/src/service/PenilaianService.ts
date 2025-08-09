@@ -90,7 +90,7 @@ export default class PenilaianService {
     updateKeterampilan(keterampilan : number ,turnamenId : number, timId : number) {
         const res = this.repo.updateKeterampilan(keterampilan, turnamenId, timId)
         if (res.status) {
-            this.io.emit("update:penilaian_deduksi", JSON.stringify({msg: "Update a Penilaian, refresh"}))
+            this.io.emit("update:penilaian_keterampilan", JSON.stringify({msg: "Update a Penilaian, refresh"}))
             return {
                 'ok': true,
                 'status': 200,
@@ -163,10 +163,21 @@ export default class PenilaianService {
         const result = this.repo.getPenilaian(tId, jId, teamId);
         if (result.data) {
             const data = result.data as Penilaian[]
-            const newResult : Penilaian[] = data.map((p : Penilaian) => ({
-                ...p, 
-                sum: p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam - Math.abs(p.deduksi)
-            }))
+            const newResult = data.map((p : Penilaian) => {
+                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1
+                p.deduksi = deduksi
+                const sum = p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam + p.bentuk
+                const avg = sum / 10;
+                const final_score = avg - deduksi
+                return {
+                    ...p, 
+                    sum: sum,
+                    average: avg,
+                    final_score: final_score
+                    };
+                }
+            )
+
             return {
                 ok: true,
                 status: 200,

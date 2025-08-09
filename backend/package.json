@@ -9,8 +9,8 @@
     "zod": "^4.0.10"
   },
   "scripts": {
-    "dev": "node ./dist/app.js",
-    "start": "nodemon ./dist/app.js"
+    "dev": "node ./distBE/app.js",
+    "start": "nodemon ./distBE/app.js"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",

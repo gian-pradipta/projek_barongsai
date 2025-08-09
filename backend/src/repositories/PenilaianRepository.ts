@@ -114,7 +114,7 @@ export default class PenilaianRepository {
 
     getPenilaian(turnamenId : number, juriId? : number, timId? : number) {
         try {
-            let query =`SELECT penilaian.*, tim.nama as tim_nama, juri.nama as juri_nama
+            let query =`SELECT penilaian.*, tim.nama as tim_nama, tim.noc as noc,juri.nama as juri_nama
             FROM penilaian INNER JOIN tim ON penilaian.tim_id = tim.id
             INNER JOIN juri ON penilaian.juri_id = juri.id 
             WHERE penilaian.kejuaraan_id = ?`

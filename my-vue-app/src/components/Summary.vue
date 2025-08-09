@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTimer } from '../composables/useTimer';
 import { io } from 'socket.io-client';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useTurnamenAndTim } from '../composables/useTurnamenAndTim';
 import usePenilaian from '../composables/usePenilaian';
 
@@ -40,26 +40,34 @@ const juriMap = {
     9: "JUGDE 9"
 }
 
-const jumlahKuning = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]].penilaian[0].kuning)
-const jumlahHijau = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]].penilaian[0].hijau)
-const jumlahHitam = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]].penilaian[0].hitam)
-const jumlahMerah = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]].penilaian[0].merah)
+const jumlahKuning = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]]?.penilaian[0].kuning)
+const jumlahHijau = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]]?.penilaian[0].hijau)
+const jumlahHitam = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]]?.penilaian[0].hitam)
+const jumlahMerah = computed(() => penilaianGroupedByTim.value.tim?.[curr_tims.value?.[curr_tim_id.value]]?.penilaian[0].merah)
 
 const URL = import.meta.env.VITE_URL;
 const socket = io(URL)
 onMounted( async () => {
-    (await getCurrStatus());
-    getTurnamenInfo(tId.value);
-    (await getPenilaianGroupedByTim(tId.value));
-    (await getPenilaianGroupedByJuri(tId.value));
-    keterampilan.value = penilaianGroupedByTim.value.tim?.[curr_tims.value[curr_tim_id.value]].penilaian[0].keterampilan;
-    socket.on('connect', () => {
+    socket.on('connect', async () => {
         console.log('Connected:', socket.id);
+        (await getCurrStatus());
+        getTurnamenInfo(tId.value);
+        (await getPenilaianGroupedByTim(tId.value));
+        (await getPenilaianGroupedByJuri(tId.value));
+        keterampilan.value = penilaianGroupedByTim.value.tim?.[curr_tims.value[curr_tim_id.value]].penilaian[0].keterampilan;
     });
     socket.on('update:penilaian', (msg) => {
         getPenilaianGroupedByTim(tId.value);
         getPenilaianGroupedByJuri(tId.value);
     });
+
+    socket.on('refresh:curr_turnamen_status', async () => {
+        (await getCurrStatus());
+        getTurnamenInfo(tId.value);
+        (await getPenilaianGroupedByTim(tId.value));
+        (await getPenilaianGroupedByJuri(tId.value));
+        keterampilan.value = penilaianGroupedByTim.value.tim?.[curr_tims.value[curr_tim_id.value]].penilaian[0].keterampilan;
+    })
 })
 
 const validateInput = (e) => {
@@ -127,7 +135,7 @@ const toRanking = () => {
     <div class="scoring">
         <table>
             <tr>
-                <td v-if="penilaianGroupedByTim.tim && curr_tims && curr_tim_id !== undefined" style="background-color: darkblue; color: yellow;">{{ penilaianGroupedByTim.tim[curr_tims[curr_tim_id]].penilaian[0].tim_nama.toUpperCase() }}</td>
+                <td v-if="penilaianGroupedByTim.tim && curr_tims && curr_tim_id !== undefined" style="background-color: darkblue; color: yellow;">{{ penilaianGroupedByTim.tim[curr_tims[curr_tim_id]]?.penilaian[0].tim_nama.toUpperCase() }}</td>
                 <td v-for="(j, i) in penilaian.juri">{{ juriMap[i] }}</td>
             </tr>
             <tr v-for="scoring in scorings">
@@ -170,7 +178,7 @@ const toRanking = () => {
                 <tr><td>MIDDLE</td>
                     <td rowspan="2" class="average-score">
                         <span v-if="penilaianGroupedByTim.tim && curr_tims && curr_tim_id !== undefined">
-                        {{ (Math.floor(penilaianGroupedByTim.tim[curr_tims[curr_tim_id]].average_middle_three * 100) / 100).toFixed(2) }}
+                        {{ (Math.floor(penilaianGroupedByTim.tim[curr_tims[curr_tim_id]]?.average_middle_three * 100) / 100).toFixed(2) }}
                         </span>
                         <span v-else>0.0</span>
                     </td>
@@ -182,13 +190,13 @@ const toRanking = () => {
             <div class="scoring-status-container">
                 <div class="current-placing">
                     <p>CURRENT PLACING</p>
-                    <p>{{ penilaianGroupedByTim.tim?.[curr_tims?.[curr_tim_id]].rank  }}</p>
+                    <p>{{ penilaianGroupedByTim.tim?.[curr_tims?.[curr_tim_id]]?.rank  }}</p>
                 </div>
                 <div class="final-scoring">
                     <p>FINAL SCORE</p>
                     <p>
                         <span v-if="penilaianGroupedByTim.tim && curr_tims && curr_tim_id !== undefined">
-                        {{ (Math.floor(penilaianGroupedByTim.tim[curr_tims[curr_tim_id]].average_middle_three * 100) / 100).toFixed(2) }}
+                        {{ (Math.floor(penilaianGroupedByTim.tim[curr_tims[curr_tim_id]]?.average_middle_three * 100) / 100).toFixed(2) }}
                         </span>
                         <span v-else>0.0</span>
                     </p>

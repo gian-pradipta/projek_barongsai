@@ -11,7 +11,7 @@ const namaJuri = ref("")
 const juriId = route.params.juriId;
 const { getJuri } = useJuri()
 const { updatePenilaian, getPenilaianTimByJuri, penilaianTimByJuri } = usePenilaian()
-const { getCurrStatus, curr_tim_id, curr_turnamen_id, curr_tims } = useTurnamenAndTim()
+const { getCurrStatus, getTurnamenInfo, t_nama,curr_tim_id, curr_turnamen_id, curr_tims } = useTurnamenAndTim()
 
 const sopanSantun = ref(0);
 const judulAlur  =  ref(0);
@@ -23,6 +23,8 @@ const komposisi = ref(0);
 const hasilPermainan = ref(0) 
 const keterampilan = ref(0) 
 const seragam =  ref(0);
+const deduksi =  ref(0);
+const final_score = ref(0);
 const URL = import.meta.env.VITE_URL;
 const socket = io(URL)
 
@@ -31,6 +33,7 @@ onMounted(async () => {
         console.log('Connected:', socket.id);
         socket.emit('chat message', 'Hello from Vue!');
         (await getCurrStatus());
+        getTurnamenInfo(curr_turnamen_id.value);
         (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
         sopanSantun.value = penilaianTimByJuri.value.sopan_santun
         bentuk.value = penilaianTimByJuri.value.bentuk
@@ -41,7 +44,9 @@ onMounted(async () => {
         komposisi.value = penilaianTimByJuri.value.komposisi
         hasilPermainan.value = penilaianTimByJuri.value.hasil_permainan
         keterampilan.value = penilaianTimByJuri.value.keterampilan
+        deduksi.value = penilaianTimByJuri.value.deduksi
         seragam.value = penilaianTimByJuri.value.seragam
+        final_score.value = penilaianTimByJuri.value.final_score
     });
 
     socket.on('refresh:curr_turnamen_status', async () => {
@@ -56,7 +61,28 @@ onMounted(async () => {
         komposisi.value = penilaianTimByJuri.value.komposisi
         hasilPermainan.value = penilaianTimByJuri.value.hasil_permainan
         keterampilan.value = penilaianTimByJuri.value.keterampilan
+        deduksi.value = penilaianTimByJuri.value.deduksi
         seragam.value = penilaianTimByJuri.value.seragam
+        final_score.value = penilaianTimByJuri.value.final_score
+    });
+
+    socket.on('update:penilaian_keterampilan', async () => {
+        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+        keterampilan.value = penilaianTimByJuri.value.keterampilan
+        final_score.value = penilaianTimByJuri.value.final_score
+    })
+
+    socket.on('update:penilaian_deduksi', async () => {
+        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+        deduksi.value = penilaianTimByJuri.value.deduksi
+        final_score.value = penilaianTimByJuri.value.final_score
+    })
+
+    socket.on('update:penilaian', async () => {
+        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+        deduksi.value = penilaianTimByJuri.value.deduksi
+        keterampilan.value = penilaianTimByJuri.value.keterampilan
+        final_score.value = penilaianTimByJuri.value.final_score
     })
 
     socket.on('chat message', (msg) => {
@@ -107,7 +133,7 @@ const validateInput = (e) => {
 <template>
     <div class="root-content">
         <div class="header">
-            <p class="big">COMPETITION NAME</p>
+            <p class="big">{{ t_nama.toUpperCase() }}</p>
             <p>Field 1 - {{ namaJuri }}</p>
             <div class="lokasi">
                 <p class="big">1 HOO HAP HWEE,</p>
@@ -188,11 +214,10 @@ const validateInput = (e) => {
         </table>
         <div class="footer">
             <h4>DEDUCTION</h4>
-            <br>
-            <h4>00.00</h4>
+            <h4>{{ deduksi.toPrecision(2) }}</h4>
             <h4>JUDGE SCORE</h4>
             <br>
-            <h1 class="big-number">00.00</h1>
+            <h1 class="big-number">{{ final_score.toPrecision(2) }}</h1>
             <div @click="submit" class="submit">SUBMIT</div>
         </div>
         <br>

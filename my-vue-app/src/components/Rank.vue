@@ -60,7 +60,7 @@ const toTaolu = () => {
                 </tr>
                 <tr v-for="entry in sortedEntries">
                     <td>{{ entry.rank }}</td>
-                    <td>YOGYAKARTA</td>
+                    <td>{{ entry.penilaian[0].noc.toUpperCase() }}</td>
                     <td>{{ entry.penilaian[0].tim_nama.toUpperCase() }}</td>
                     <td>{{  (Math.floor(entry.average_middle_three * 100) / 100).toFixed(2) }}</td>
 

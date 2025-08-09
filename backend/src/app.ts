@@ -16,6 +16,7 @@ import TurnamenAndTimRoutes from "./routes/TurnamenAndTimRoutes";
 import TurnamenAndTimService from "./service/TurnamenAndTimService";
 import TurnamenAndTimRepository from "./repositories/TurnamenAndTimRepository";
 import dotenv from "dotenv"
+import path from "path"
 
 dotenv.config()
 
@@ -32,6 +33,7 @@ const io = new Server(server, {
 
 app.use(express.json());
 app.use(cors())
+app.use(express.static(path.join(__dirname, 'dist')));
 
 const db = new Database('barongsai.db');
 const penilaianRepository = new PenilaianRepository(db);
@@ -50,12 +52,16 @@ const turnamenAndTimController = new TurnamenAndTimController(turnamenAndTimServ
 const turnamenAndTimRoutes = new TurnamenAndTimRoutes(turnamenAndTimController)
 
 function main() {
+
     app.use("/api/penilaian", penilaianRoutes.getRouter())
     app.use("/api/judges", juriRoutes.getRouter())
     app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter())
     server.listen(PORT, () => {
         console.log(`Server is running on ${URL}`)
     })
+    app.use("/", (req, res) => {
+        res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    });
 }
 
 io.on('connection', (socket) => {

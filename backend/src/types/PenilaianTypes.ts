@@ -20,6 +20,48 @@ export type Penilaian = {
     "kuning": number,
     "hitam": number,
     "merah": number,
+    "noc"?: string,
+}
+
+export type PenilaianNaga = {
+  pache : number,
+  youlong : number,
+  chuanten : number,
+  fanguen : number,
+  zutuzaoxing : number,
+  semangat : number,
+  peralatan : number,
+  keserasian : number,
+  tingkat_kesulitan : number,
+  time : number,
+  kejuaraan_id : number,
+  tim_id : number,
+  juri_id : number,
+  deduksi:number ,
+  sum? : number,
+  average? : number,
+  final_score? : number,
+  hijau: number,
+  kuning: number,
+  hitam: number,
+  merah: number,
+  noc?: string,
+}
+
+export type formPenilaianNaga = {
+  pache : number,
+  youlong : number,
+  chuanten : number,
+  fanguen : number,
+  zutuzaoxing : number,
+  semangat : number,
+  peralatan : number,
+  keserasian : number,
+  tingkat_kesulitan : number,
+  time : number,
+  kejuaraan_id : number,
+  tim_id : number,
+  juri_id : number,
 }
 
 export type TeamScoreSummary = {

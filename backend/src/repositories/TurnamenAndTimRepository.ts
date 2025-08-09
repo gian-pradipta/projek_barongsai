@@ -173,13 +173,13 @@ export default class TurnamenAndTimRepository {
         }
     }
 
-    prepareATurnamen(nama : string, jumlahJuri: number, tims: string[]) {
+    prepareATurnamen(nama : string,jumlahJuri: number, tims: {nama: string, noc: string}[], jenis: string = "normal") {
         try {
             const stmtTurnamen = this.db.prepare(`
                 INSERT INTO kejuaraan (nama) VALUES (?)
             `);
             const stmtTim = this.db.prepare(`
-                INSERT INTO tim (nama, kejuaraan_id) VALUES (?, ?)
+                INSERT INTO tim (nama, kejuaraan_id, noc) VALUES (?, ?, ?)
             `);
             const stmtPenilaian = this.db.prepare("INSERT INTO penilaian (kejuaraan_id, juri_id, tim_id) VALUES (?,?,?)")
             let turnamenId;
@@ -188,7 +188,7 @@ export default class TurnamenAndTimRepository {
                 const res = stmtTurnamen.run(nama)
                 turnamenId = res.lastInsertRowid;
                 for (const team of teams) {
-                    const resTim = stmtTim.run(team, res.lastInsertRowid);
+                    const resTim = stmtTim.run(team.nama, res.lastInsertRowid, team.noc);
                     timId = resTim.lastInsertRowid;
                     for (let i = 0; i < jumlahJuri ; i++) {
                         const juriId = i + 1;
