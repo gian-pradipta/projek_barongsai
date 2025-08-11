@@ -1,4 +1,4 @@
-import { ScoresPerTeam, ScoresPerTeamAndSummary } from "../types/PenilaianTypes"
+import { IPenilaian, ScoresPerTeam, ScoresPerTeamAndSummary } from "../types/PenilaianTypes"
 
 const averageMiddleThree = (arr: number[]): number => {
     if (arr.length < 3) {
@@ -11,8 +11,8 @@ const averageMiddleThree = (arr: number[]): number => {
     return sum / 3;
 }
 
-export const analyzeJudgeScores = (data : ScoresPerTeam) : ScoresPerTeamAndSummary => {
-    const returnData : ScoresPerTeamAndSummary = {};
+export const analyzeJudgeScores = <T extends IPenilaian>(data : ScoresPerTeam<T>) : ScoresPerTeamAndSummary <T> => {
+    const returnData : ScoresPerTeamAndSummary<T> = {};
     for (const timId in data) {
         let sumOfJudgesScores = 0
         let arrayOfScores : number[] = []

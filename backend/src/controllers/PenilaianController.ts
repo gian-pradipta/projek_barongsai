@@ -1,10 +1,10 @@
 import { Request, Response } from "express"
-import PenilaianService from "../service/PenilaianService";
 import { validationResult } from "express-validator";
+import { IFormPenilaian } from "../types/PenilaianTypes";
+import { IPenilaianService } from "../interfaces/IPenilaianService";
 
 export default class PenilaianController {
-    private service : PenilaianService;
-    constructor(service : PenilaianService) {
+    constructor(private service : IPenilaianService) {
         this.service = service;
     }
 
@@ -37,7 +37,7 @@ export default class PenilaianController {
 
     async getAllPenelitianGroupedByTim(req : Request, res : Response) {
         const id = req.params.turnamenId
-        const response = this.service.getAllPenilaian(id)
+        const response = this.service.getAllPenilaian(id, true)
         return res.status(response.status).json(response);
     }
 
@@ -46,46 +46,23 @@ export default class PenilaianController {
         const response = this.service.getAllPenilaian(id, false)
         return res.status(response.status).json(response);
     }
-
-    async updateDeduksi(req : Request, res : Response) {
+    
+    async patchPenilaian(req : Request, res : Response) {
         const body = req.body;
-        const timId = req.params.timId
-        const turnamenId = req.params.turnamenId
-            // return res.status(200).json({
-            //     ok: true,
-            //     status: 200,
-            //     data: body
-            // })
-        if (isNaN(Number(timId)) || isNaN(Number(turnamenId)) ) {
-            return res.status(400).json({
-                ok: false,
-                status: 400,
-                error: "Invalid timId or turnamenId"
-            })
+        const timId = req.params.timId;
+        const turnamenId = req.params.turnamenId;
+        const juriId = req.params.juriId;
+        const jsonBody = body as IFormPenilaian;
+        if (!isNaN(Number(turnamenId))) {
+            jsonBody.kejuaraan_id = Number(turnamenId);
         }
-        const response = this.service.updateDeduksi(body, Number(turnamenId), Number(timId))
-        return res.status(response.status).json(response);
-    }
-
-    async updateKeterampilan(req : Request, res : Response) {
-        const body = req.body;
-        const timId = req.params.timId
-        const turnamenId = req.params.turnamenId
-        if (body.keterampilan === undefined) {
-            return res.status(400).json({
-                ok: false,
-                status: 400,
-                error: "Invalid JSON Field"
-            })
+        if (!isNaN(Number(timId))) {
+            jsonBody.tim_id = Number(timId);
         }
-        if (isNaN(Number(timId)) || isNaN(Number(turnamenId)) ) {
-            return res.status(400).json({
-                ok: false,
-                status: 400,
-                error: "Invalid timId or turnamenId"
-            })
+        if (!isNaN(Number(juriId))) {
+            jsonBody.juri_id = Number(juriId);
         }
-        const response = this.service.updateKeterampilan(Number(body.keterampilan), Number(turnamenId), Number(timId))
+        const response = this.service.patchPenilaian(jsonBody)
         return res.status(response.status).json(response);
     }
 }

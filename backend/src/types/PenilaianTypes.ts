@@ -1,68 +1,58 @@
-export type Penilaian = {
-    "tim_id" : number,
-    "juri_id": number,
-    "sopan_santun": number,
-    "judul_alur": number,
-    "bentuk": number,
-    "ekspresi": number,
-    "musik": number,
-    "tradisional": number,
-    "komposisi": number,
-    "hasil_permainan": number,
-    "keterampilan": number,
-    "seragam": number,
-    "time": number,
-    "deduksi":number ,
-    "sum"? : number,
-    "average"? : number,
-    "final_score"? : number,
-    "hijau": number,
-    "kuning": number,
-    "hitam": number,
-    "merah": number,
-    "noc"?: string,
-}
-
-export type PenilaianNaga = {
-  pache : number,
-  youlong : number,
-  chuanten : number,
-  fanguen : number,
-  zutuzaoxing : number,
-  semangat : number,
-  peralatan : number,
-  keserasian : number,
-  tingkat_kesulitan : number,
-  time : number,
-  kejuaraan_id : number,
-  tim_id : number,
-  juri_id : number,
-  deduksi:number ,
-  sum? : number,
-  average? : number,
-  final_score? : number,
+export type Deduksi = {
   hijau: number,
   kuning: number,
   hitam: number,
   merah: number,
-  noc?: string,
 }
 
-export type formPenilaianNaga = {
-  pache : number,
-  youlong : number,
-  chuanten : number,
-  fanguen : number,
-  zutuzaoxing : number,
-  semangat : number,
-  peralatan : number,
-  keserasian : number,
-  tingkat_kesulitan : number,
-  time : number,
+export interface IPenilaian extends Deduksi {
+  "deduksi":number ,
+  "tim_id" : number;
+  "juri_id": number;
+  "sum"? : number,
+  "average"? : number,
+  "final_score"? : number,
+  "noc"?: string,
+}
+
+export interface IFormPenilaian {
   kejuaraan_id : number,
   tim_id : number,
-  juri_id : number,
+  juri_id? : number,
 }
+
+interface PenilaianContent {
+  "sopan_santun": number,
+  "judul_alur": number,
+  "bentuk": number,
+  "ekspresi": number,
+  "musik": number,
+  "tradisional": number,
+  "komposisi": number,
+  "hasil_permainan": number,
+  "keterampilan": number,
+  "seragam": number,
+  "time": number,
+}
+
+interface PenilaianNagaContent {
+  "pache" : number,
+  "youlong" : number,
+  "chuanten" : number,
+  "fanguen" : number,
+  "zutuzaoxing" : number,
+  "semangat" : number,
+  "peralatan" : number,
+  "keserasian" : number,
+  "tingkat_kesulitan" : number,
+  "time" : number,
+}
+
+export interface Penilaian extends PenilaianContent,IPenilaian {}
+export interface PenilaianNaga extends PenilaianNagaContent,IPenilaian {}
+export interface FormPenilaian extends IFormPenilaian, PenilaianContent {}
+export interface FormPenilaianNaga extends IFormPenilaian, PenilaianNagaContent {}
+export interface FormPatchPenilaianNaga extends IFormPenilaian, Partial<PenilaianNagaContent> {};
 
 export type TeamScoreSummary = {
   total_judges_scores: number;
@@ -72,21 +62,14 @@ export type TeamScoreSummary = {
   rank? : number;
 };
 
-export type ScoresPerTeam = {
+export type ScoresPerTeam<T extends IPenilaian> = {
     [tim_id: number]: {
-      penilaian: Penilaian[];
+      penilaian: T[];
     };
 }
 
-export type ScoresPerTeamAndSummary = {
+export type ScoresPerTeamAndSummary<T extends IPenilaian> = {
     [tim_id: number]: {
-      penilaian: Penilaian[];
+      penilaian: T[];
     } & TeamScoreSummary;
 };
-
-export type Deduksi = {
-  hijau: number,
-  kuning: number,
-  hitam: number,
-  merah: number,
-}

@@ -1,6 +1,6 @@
 import PenilaianRepository from "../repositories/PenilaianRepository";
 import {DefaultEventsMap, Server} from "socket.io"
-import { Deduksi, Penilaian, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
+import { Deduksi, FormPenilaian, Penilaian, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
 import { analyzeJudgeScores } from "./PenilaianServiceHelper"
 
 export default class PenilaianService {
@@ -38,11 +38,11 @@ export default class PenilaianService {
                 return acc;
             }, {});
             if (byTim) {
-                const rawScoresPerTeam : ScoresPerTeam = {}
+                const rawScoresPerTeam : ScoresPerTeam<Penilaian> = {}
                 Object.keys(grouped).forEach(key => {
                     rawScoresPerTeam[Number(key)] = {penilaian: grouped[Number(key)]}
                 })
-                const gbt : ScoresPerTeamAndSummary = analyzeJudgeScores(rawScoresPerTeam)
+                const gbt : ScoresPerTeamAndSummary<Penilaian> = analyzeJudgeScores(rawScoresPerTeam)
                 return {
                     status: true,
                     data: gbt 
@@ -191,4 +191,19 @@ export default class PenilaianService {
         };
     }
 
+    patchPenilaian(formPenilaian : FormPenilaian) {
+        const res = this.repo.patchPenilaian(formPenilaian);
+        if (res.status) {
+            return {
+                ok: true,
+                status: 200,
+                data: res.data
+            }
+        }
+        return {
+            ok: false,
+            status: 400,
+            error: res.error
+        }
+    }
 }

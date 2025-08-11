@@ -173,10 +173,10 @@ export default class TurnamenAndTimRepository {
         }
     }
 
-    prepareATurnamen(nama : string,jumlahJuri: number, tims: {nama: string, noc: string}[], jenis: string = "normal") {
+    prepareATurnamen(nama : string,jumlahJuri: number, tims: {nama: string, noc: string}[], tipe: string = "normal") {
         try {
             const stmtTurnamen = this.db.prepare(`
-                INSERT INTO kejuaraan (nama) VALUES (?)
+                INSERT INTO kejuaraan (nama, tipe) VALUES (?, ?)
             `);
             const stmtTim = this.db.prepare(`
                 INSERT INTO tim (nama, kejuaraan_id, noc) VALUES (?, ?, ?)
@@ -185,7 +185,7 @@ export default class TurnamenAndTimRepository {
             let turnamenId;
             let timId;
             const transaction = this.db.transaction((teams) => {
-                const res = stmtTurnamen.run(nama)
+                const res = stmtTurnamen.run(nama, tipe)
                 turnamenId = res.lastInsertRowid;
                 for (const team of teams) {
                     const resTim = stmtTim.run(team.nama, res.lastInsertRowid, team.noc);
@@ -196,6 +196,7 @@ export default class TurnamenAndTimRepository {
                     }
                 }
             })
+            
             transaction(tims)
             return {
                 status: true,

@@ -19,8 +19,9 @@ export default class PenilaianRoutes {
         this.router.get("/turnamen/:turnamenId/tim/:timId/juri/:juriId", async (req, res) => {this.controller.getPenelitianOnTim(req, res)})
         // UPDATE
         this.router.put("/", (req, res) => {this.controller.updatePenilaian(req, res)})
-        this.router.put("/turnamen/:turnamenId/tim/:timId", async (req, res) => {this.controller.updateDeduksi(req, res)})
-        this.router.put("/turnamen/:turnamenId/tim/:timId/keterampilan", async (req, res) => {this.controller.updateKeterampilan(req, res)})
+        this.router.patch("/turnamen/:turnamenId/", async (req, res) => {this.controller.patchPenilaian(req, res)})
+        this.router.patch("/turnamen/:turnamenId/tim/:timId/", async (req, res) => {this.controller.patchPenilaian(req, res)})
+        this.router.patch("/turnamen/:turnamenId/tim/:timId/juri/:juriId", async (req, res) => {this.controller.patchPenilaian(req, res)})
         return this.router;
     }
 }

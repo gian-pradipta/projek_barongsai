@@ -1,5 +1,5 @@
 import { Database } from "better-sqlite3";
-import { Deduksi } from "../types/PenilaianTypes";
+import { Deduksi, FormPenilaian } from "../types/PenilaianTypes";
 
 export default class PenilaianRepository {
     private db : Database;
@@ -107,6 +107,56 @@ export default class PenilaianRepository {
         } catch (error : any) {
             return {
                 status: false,
+                error: error.message
+            }
+        }
+    }
+
+    patchPenilaian(formPenilaian : FormPenilaian) {
+        try {
+            let query = "UPDATE penilaian SET";
+            let delim = " ";
+            const values = [];
+            const identifiers = [];
+            for (const key of Object.keys(formPenilaian) as (keyof FormPenilaian)[]) {
+                if (["juri_id", "tim_id", "kejuaraan_id"].includes(key)) {
+                    continue;
+                }
+                query += `${delim}${key} = ?`
+                values.push(formPenilaian[key])
+                delim = ", "
+            }
+            query += ` WHERE true`;
+            if (formPenilaian.juri_id) {
+                identifiers.push(formPenilaian.juri_id)
+                query += ` AND juri_id = ?`;
+            }
+            if (formPenilaian.tim_id) {
+                identifiers.push(formPenilaian.tim_id)
+                query += ` AND tim_id = ?`;
+            }
+            if (formPenilaian.kejuaraan_id) {
+                identifiers.push(formPenilaian.kejuaraan_id)
+                query += ` AND kejuaraan_id = ?`;
+            }
+            const stmt = this.db.prepare(query);
+            const res = stmt.run(...values, ...identifiers);
+            if (res.changes <= 0) {
+                return {
+                    status : false,
+                    error: "Failed to Update Data"
+                }
+            }
+            return {
+                status : true,
+                data: {
+                    changed_id: res.lastInsertRowid
+                }
+            }
+
+        } catch (error : any) {
+            return {
+                status : false,
                 error: error.message
             }
         }

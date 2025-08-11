@@ -1,6 +1,5 @@
-import PenilaianRepository from "../repositories/PenilaianRepository";
 import {DefaultEventsMap, Server} from "socket.io"
-import { Deduksi, Penilaian, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
+import { FormPatchPenilaianNaga, Penilaian, PenilaianNaga, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
 import { analyzeJudgeScores } from "./PenilaianServiceHelper"
 import PenilaianNagaRepository from "../repositories/PenilaianNagaRepository";
 
@@ -13,13 +12,13 @@ export default class PenilaianNagaService {
     private getPenilaianGrouped(turnamenId : number, byTim : boolean = true) {
         const result = this.repo.getPenilaian(turnamenId)
         if (result.data) {
-            const data = result.data as Penilaian[]
-            const newData : Penilaian[] = data.map((p : Penilaian) => {
-                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1
-                p.deduksi = deduksi
-                const sum = p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam
+            const data = result.data as PenilaianNaga[]
+            const newData : PenilaianNaga[] = data.map((p : PenilaianNaga) => {
+                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1;
+                p.deduksi = deduksi;
+                const sum = p.pache + p.youlong + p.chuanten + p.fanguen + p.zutuzaoxing + p.semangat + p.peralatan + p.keserasian + p.tingkat_kesulitan;
                 const avg = sum / 10;
-                const final_score = avg - deduksi
+                const final_score = avg - deduksi;
                 return {
                     ...p, 
                     sum: sum,
@@ -29,7 +28,7 @@ export default class PenilaianNagaService {
                 }
             )
             const by = byTim ? "tim_id" : "juri_id"
-            const grouped = newData.reduce((acc: Record<number, Penilaian[]>, item) => {
+            const grouped = newData.reduce((acc: Record<number, PenilaianNaga[]>, item) => {
                 if (!acc[item[by]]) {
                     acc[item[by]] = [];
                 }
@@ -37,11 +36,11 @@ export default class PenilaianNagaService {
                 return acc;
             }, {});
             if (byTim) {
-                const rawScoresPerTeam : ScoresPerTeam = {}
+                const rawScoresPerTeam : ScoresPerTeam<PenilaianNaga> = {}
                 Object.keys(grouped).forEach(key => {
                     rawScoresPerTeam[Number(key)] = {penilaian: grouped[Number(key)]}
                 })
-                const gbt : ScoresPerTeamAndSummary = analyzeJudgeScores(rawScoresPerTeam)
+                const gbt : ScoresPerTeamAndSummary<PenilaianNaga> = analyzeJudgeScores(rawScoresPerTeam)
                 return {
                     status: true,
                     data: gbt 
@@ -70,35 +69,19 @@ export default class PenilaianNagaService {
         }
     }
 
-    updateDeduksi(deduksi : Deduksi ,turnamenId : number, timId : number) {
-        const res = this.repo.updateDeduksi(deduksi, turnamenId, timId)
+    patchPenilaian(formPenilaian : FormPatchPenilaianNaga) {
+        const res = this.repo.patchPenilaian(formPenilaian);
         if (res.status) {
-            this.io.emit("update:penilaian_deduksi", JSON.stringify({msg: "Update a Penilaian, refresh"}))
             return {
-                'ok': true,
-                'status': 200,
+                ok: true,
+                status: 200,
+                data: res.data
             }
         }
         return {
-            'ok': false,
-            'status': 400,
-            "error": res.error
-        }
-    }
-
-    updateKeterampilan(keterampilan : number ,turnamenId : number, timId : number) {
-        const res = this.repo.updateKeterampilan(keterampilan, turnamenId, timId)
-        if (res.status) {
-            this.io.emit("update:penilaian_keterampilan", JSON.stringify({msg: "Update a Penilaian, refresh"}))
-            return {
-                'ok': true,
-                'status': 200,
-            }
-        }
-        return {
-            'ok': false,
-            'status': 400,
-            "error": res.error
+            ok: false,
+            status: 400,
+            error: res.error
         }
     }
 

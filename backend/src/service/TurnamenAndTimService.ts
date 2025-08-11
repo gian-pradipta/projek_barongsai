@@ -119,7 +119,8 @@ export default class TurnamenAndTimService {
         tims : {
             nama: string,
             noc: string
-        }[]
+        }[],
+        tipe? : string
     }) {
         const res = this.repo.prepareATurnamen(JSONbody.nama, JSONbody.jumlah_juri, JSONbody.tims)
         if (res.status) {

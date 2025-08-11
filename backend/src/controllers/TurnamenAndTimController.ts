@@ -11,7 +11,8 @@ export default class TurnamenAndTimController {
         tims: z.array(z.object({
             nama: z.string(),
             noc: z.string()
-        }))
+        })),
+        tipe: z.optional(z.string())
     })
 
     private setCurrentTurnamentStatusSchema = z.object({
