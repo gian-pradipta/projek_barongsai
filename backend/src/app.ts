@@ -17,6 +17,10 @@ import TurnamenAndTimService from "./service/TurnamenAndTimService";
 import TurnamenAndTimRepository from "./repositories/TurnamenAndTimRepository";
 import dotenv from "dotenv"
 import path from "path"
+import PenilaianNagaRepository from "./repositories/PenilaianNagaRepository";
+import PenilaianNagaService from "./service/PenilaianNagaService";
+import PenilaianServiceContext from "./service/PenilaianServiceContext";
+import ms from "zod/v4/locales/ms.cjs";
 
 dotenv.config()
 
@@ -36,9 +40,20 @@ app.use(cors())
 app.use(express.static(path.join(__dirname, 'dist')));
 
 const db = new Database('barongsai.db');
+
+
+const turnamenAndTimRepo = new TurnamenAndTimRepository(db)
+const turnamenAndTimService = new TurnamenAndTimService(turnamenAndTimRepo, io)
+const turnamenAndTimController = new TurnamenAndTimController(turnamenAndTimService)
+const turnamenAndTimRoutes = new TurnamenAndTimRoutes(turnamenAndTimController)
+
 const penilaianRepository = new PenilaianRepository(db);
+const penilaianNagaRepository = new PenilaianNagaRepository(db);
 const penilaianService = new PenilaianService(penilaianRepository, io);
-const penilaianController = new PenilaianController(penilaianService);
+const penilaianNagaService = new PenilaianNagaService(penilaianNagaRepository, io);
+const penilaianServiceContext = new PenilaianServiceContext(turnamenAndTimRepo, penilaianNagaService, penilaianService);
+
+const penilaianController = new PenilaianController(penilaianServiceContext);
 const penilaianRoutes = new PenilaianRoutes(penilaianController);
 
 const juriRepository = new JuriRepository(db)
@@ -46,19 +61,15 @@ const juriService = new JuriService(juriRepository)
 const juriController = new JuriController(juriService)
 const juriRoutes = new JuriRoutes(juriController)
 
-const turnamenAndTimRepo = new TurnamenAndTimRepository(db)
-const turnamenAndTimService = new TurnamenAndTimService(turnamenAndTimRepo, io)
-const turnamenAndTimController = new TurnamenAndTimController(turnamenAndTimService)
-const turnamenAndTimRoutes = new TurnamenAndTimRoutes(turnamenAndTimController)
 
 function main() {
 
-    app.use("/api/penilaian", penilaianRoutes.getRouter())
-    app.use("/api/judges", juriRoutes.getRouter())
-    app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter())
+    app.use("/api/penilaian", penilaianRoutes.getRouter());
+    app.use("/api/judges", juriRoutes.getRouter());
+    app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter());
     server.listen(PORT, () => {
-        console.log(`Server is running on ${URL}`)
-    })
+        console.log(`Server is running on ${URL}`);
+    });
     app.use("/", (req, res) => {
         res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
@@ -67,15 +78,19 @@ function main() {
 io.on('connection', (socket) => {
   console.log('A user connected:', socket.id);
 
-  socket.on('chat message', (msg) => {
+  
+  socket.on('message', (msg) => {
     console.log('Message received:', msg);
-    const hello = penilaianService.getAllPenilaian("10");
-    io.emit('chat message', JSON.stringify(hello));
+    io.emit('message', "rank");
+  });
+
+  socket.on("change", (msg) => {
+    socket.broadcast.emit("change",msg);
   });
 
   socket.on("refresh:curr_turnamen_status", (msg) => {
     socket.broadcast.emit("refresh:curr_turnamen_status", msg)
-  })
+  });
 
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);

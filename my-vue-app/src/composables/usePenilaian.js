@@ -21,7 +21,6 @@ export default function usePenilaian() {
             }
 
             const data = await res.json();
-            console.log("✅ Response:", data);
         } catch (err) {
             console.error("❌ Fetch failed:", err);
         }
@@ -39,6 +38,7 @@ export default function usePenilaian() {
     const getPenilaianGroupedByTim = async (id) => {
         try {
             const data = await (await fetch(`${URL}api/penilaian/turnamen/${id}/tim`)).json()
+            console.log(data);
             penilaianGroupedByTim.value = data.data;
         } catch (error) {
             console.log(error)
@@ -49,41 +49,31 @@ export default function usePenilaian() {
         try {
             const data = await (await fetch(`${URL}api/penilaian/turnamen/${turnamenId}/tim/${timId}/juri/${juriId}`)).json();
             penilaianTimByJuri.value = data.data[0]
-            console.log(penilaianTimByJuri.value)
         } catch (error) {
             console.log(error) 
         }
     }
 
-    const updateDeduksi = async (turnamenId, timId, warna) => {
+    const patchPenilaian = async (identifier, patchObject) => {
         try {
-            const form = {hijau: warna == "hijau" ? 1 : 0 ,kuning:  warna == "kuning" ? 1 : 0,hitam: warna == "hitam" ? 1 : 0,merah: warna == "merah" ? 1 : 0}
-            console.log(JSON.stringify(form))
-            const data = await (await fetch(`${URL}api/penilaian/turnamen/${turnamenId}/tim/${timId}`, {
-                method: "PUT",
-                headers : {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify((form))
-            })).json();
-            console.log(data)
-        } catch (error) {
-            console.log(error) 
-        }
-    }
+            let url = `${URL}api/penilaian/`;
+            if (typeof identifier.turnamenId !== 'undefined') {
+                url += `turnamen/${identifier.turnamenId}/`;
+            }
+            if (typeof identifier.timId !== 'undefined') {
+                url += `tim/${identifier.timId}/`;
+            }
+            if (typeof identifier.juriId !== 'undefined') {
+                url += `juri/${identifier.juriId}/`;
+            }
 
-    const removeDeduksi = async (turnamenId, timId, warna) => {
-        try {
-            const form = {hijau: warna == "hijau" ? -1 : 0 ,kuning:  warna == "kuning" ? -1 : 0,hitam: warna == "hitam" ? -1 : 0,merah: warna == "merah" ? -1 : 0}
-            console.log(JSON.stringify(form))
-            const data = await (await fetch(`${URL}api/penilaian/turnamen/${turnamenId}/tim/${timId}`, {
-                method: "PUT",
+            const data = await (await fetch(url, {
+                method: "PATCH",
                 headers : {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify((form))
+                body: JSON.stringify(patchObject)
             })).json();
-            console.log(data)
         } catch (error) {
             console.log(error) 
         }
@@ -99,12 +89,34 @@ export default function usePenilaian() {
                 },
                 body: JSON.stringify({keterampilan: keterampilan})
             })).json();
-            console.log(data)
         } catch (error) {
             console.log(error) 
         }
     }
+
+    const getTheFirstPenilaian = (timId) => {
+        if (timId)
+            return penilaianGroupedByTim.value.tim?.[timId.value]?.penilaian[0];
+        return undefined;
+    }
+    
+    const getTeamSummary = (timId) => {
+        if (timId) {
+            return penilaianGroupedByTim.value.tim?.[timId.value];
+        }
+        return undefined;
+    }
+
+    const getOnePenilaian = (timId, juriId) => {
+        if (timId && juriId) {
+            const scores = penilaianGroupedByTim.value.tim?.[timId.value]?.penilaian;
+            if (!scores) return undefined;
+            return scores.find((score) => score.juri_id == juriId);
+        }
+        return undefined;
+    }
+
     return {
-        updatePenilaian, getPenilaianGroupedByJuri, penilaian, penilaianGroupedByTim, getPenilaianGroupedByTim, getPenilaianTimByJuri, penilaianTimByJuri, updateDeduksi, updateKeterampilan, removeDeduksi
+        updatePenilaian, getPenilaianGroupedByJuri, penilaian, penilaianGroupedByTim, getPenilaianGroupedByTim, getPenilaianTimByJuri, penilaianTimByJuri, patchPenilaian, updateKeterampilan, getTheFirstPenilaian, getTeamSummary, getOnePenilaian
     }
 }

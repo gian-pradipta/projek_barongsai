@@ -47,7 +47,7 @@ const toTaolu = () => {
 <template>
     <div class="body">
         <div class="ranking-container">
-            <div class="header">
+            <div class="header" style="padding: 1em;">
                 <h1>NAGA TAOLU BEBAS</h1>
                 <h3>Placing</h3>
             </div>
@@ -66,7 +66,6 @@ const toTaolu = () => {
 
                 </tr>
             </table>
-            <div class="juri-atas" @click="toTaolu">JURI ATAS</div>
         </div>
     </div>
 </template>

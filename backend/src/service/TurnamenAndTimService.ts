@@ -11,8 +11,8 @@ export default class TurnamenAndTimService {
         this.repo = repo
     }
 
-    setCurrentTurnamenStatus(currTurnamenId : number, currTimId : number) {
-        const res = this.repo.setCurrStatus(currTurnamenId, currTimId)
+    setCurrentTurnamenStatus(currTurnamenId : number, currTimId : number, startTime : number) {
+        const res = this.repo.setCurrStatus(currTurnamenId, currTimId, startTime)
         if (res.error) {
             return {
                 ok: false,
@@ -44,6 +44,8 @@ export default class TurnamenAndTimService {
                 data: {
                     curr_tim_id: res.data.curr_tim_id,
                     curr_turnamen_id: res.data.curr_turnamen_id,
+                    curr_turnamen_tipe: res.data.curr_turnamen_tipe,
+                    start_time: res.data.start_time,
                     tims: res.data.tims
                 }
             }
@@ -122,7 +124,7 @@ export default class TurnamenAndTimService {
         }[],
         tipe? : string
     }) {
-        const res = this.repo.prepareATurnamen(JSONbody.nama, JSONbody.jumlah_juri, JSONbody.tims)
+        const res = this.repo.prepareATurnamen(JSONbody.nama, JSONbody.jumlah_juri, JSONbody.tims, JSONbody.tipe)
         if (res.status) {
             return {
                 ok : true,

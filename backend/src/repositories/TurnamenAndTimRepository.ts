@@ -1,6 +1,6 @@
 import { Database } from "better-sqlite3";
 import { error, log } from "console";
-import { body } from "express-validator";
+import { body, query } from "express-validator";
 import { console } from "inspector";
 
 export default class TurnamenAndTimRepository {
@@ -32,10 +32,16 @@ export default class TurnamenAndTimRepository {
 
     getCurrStatus() {
         try {
-            const stmt = this.db.prepare("SELECT curr_tim_id, curr_turnamen_id FROM curr_status LIMIT 1")
+            const stmt = this.db.prepare(`SELECT 
+                curr_tim_id, curr_turnamen_id, kejuaraan.tipe as curr_turnamen_tipe, start_time
+                FROM curr_status INNER JOIN kejuaraan 
+                ON kejuaraan.id = curr_turnamen_id 
+                LIMIT 1`)
             type ResultObject = {
                 curr_tim_id: number,
                 curr_turnamen_id: number,
+                curr_turnamen_tipe: string,
+                start_time : number,
                 tims : number[] 
             };
             type Tim = 
@@ -58,16 +64,16 @@ export default class TurnamenAndTimRepository {
         }
     }
 
-    setCurrStatus(curr_turnamen_id: number, curr_tim_id: number) {
+    setCurrStatus(curr_turnamen_id: number, curr_tim_id: number, startTime : number) {
         try {
             type Count = { sum: number };
             const jumlah = this.db.prepare("SELECT COUNT(*) AS sum FROM curr_status").get() as Count;
             if (jumlah.sum <= 0) {
                 const stmt = this.db.prepare(`
-                    INSERT INTO curr_status (curr_turnamen_id, curr_tim_id) 
+                    INSERT INTO curr_status (curr_turnamen_id, curr_tim_id, start_time) 
                     VALUES (?, ?)
                 `);
-                const res = stmt.run(curr_turnamen_id, curr_tim_id);
+                const res = stmt.run(curr_turnamen_id, curr_tim_id, startTime);
 
                 if (res.changes <= 0) {
                     return {
@@ -82,9 +88,9 @@ export default class TurnamenAndTimRepository {
             } else {
                 const stmt = this.db.prepare(`
                     UPDATE curr_status 
-                    SET curr_turnamen_id = ?, curr_tim_id = ?
+                    SET curr_turnamen_id = ?, curr_tim_id = ?, start_time = ?
                 `);
-                const res = stmt.run(curr_turnamen_id, curr_tim_id);
+                const res = stmt.run(curr_turnamen_id, curr_tim_id, startTime);
                 if (res.changes <= 0) {
                     return {
                         status: false,
@@ -109,19 +115,21 @@ export default class TurnamenAndTimRepository {
     getTurnamenInfo(kejuaraan_id : number) {
         try {
             const stmt = this.db.prepare(`
-                SELECT kejuaraan.id as k_id, kejuaraan.nama as k_nama, tim.id as t_id, tim.nama as t_nama FROM kejuaraan INNER JOIN tim
+                SELECT kejuaraan.id as k_id, kejuaraan.nama as k_nama, kejuaraan.tipe as k_tipe, tim.id as t_id, tim.nama as t_nama FROM kejuaraan INNER JOIN tim
                 ON kejuaraan.id = tim.kejuaraan_id
                 WHERE kejuaraan.id = ?     
             `)
             type TimObject = {
                 k_id: number;
                 k_nama: string;
+                k_tipe: string;
                 t_id: number;
                 t_nama: string;
             };
             type KejuaraanObject = {
                 id : number,
                 nama : string,
+                tipe: string;
             }
             const data = stmt.all(kejuaraan_id) as TimObject[]
             const stmt2 = this.db.prepare(`
@@ -131,6 +139,7 @@ export default class TurnamenAndTimRepository {
             const return_data = {
                 k_id : data2.id,
                 k_nama : data2.nama,
+                k_tipe: data2.tipe,
                 tim : data 
             }
             return {
@@ -181,7 +190,10 @@ export default class TurnamenAndTimRepository {
             const stmtTim = this.db.prepare(`
                 INSERT INTO tim (nama, kejuaraan_id, noc) VALUES (?, ?, ?)
             `);
-            const stmtPenilaian = this.db.prepare("INSERT INTO penilaian (kejuaraan_id, juri_id, tim_id) VALUES (?,?,?)")
+            let queryPenilaian = "";
+            if (tipe == "normal") queryPenilaian = "INSERT INTO penilaian (kejuaraan_id, juri_id, tim_id) VALUES (?,?,?)";
+            else queryPenilaian = "INSERT INTO penilaian_naga (kejuaraan_id, juri_id, tim_id) VALUES (?,?,?)";
+            const stmtPenilaian = this.db.prepare(queryPenilaian);
             let turnamenId;
             let timId;
             const transaction = this.db.transaction((teams) => {

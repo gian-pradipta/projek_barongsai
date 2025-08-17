@@ -1,7 +1,7 @@
 import PenilaianRepository from "../repositories/PenilaianRepository";
 import {DefaultEventsMap, Server} from "socket.io"
-import { Deduksi, FormPenilaian, Penilaian, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
-import { analyzeJudgeScores } from "./PenilaianServiceHelper"
+import { Deduksi, FormPatchPenilaian, FormPenilaian, Penilaian, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
+import { addFloat, analyzeJudgeScores, divideFloat, round } from "./PenilaianServiceHelper"
 
 export default class PenilaianService {
     private io : Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>
@@ -16,11 +16,11 @@ export default class PenilaianService {
         if (result.data) {
             const data = result.data as Penilaian[]
             const newData : Penilaian[] = data.map((p : Penilaian) => {
-                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1
+                const deduksi = Number((p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1).toFixed(2));
                 p.deduksi = deduksi
-                const sum = p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam
-                const avg = sum / 10;
-                const final_score = avg - deduksi
+                const sum = addFloat(p.sopan_santun , p.judul_alur, p.ekspresi, p.musik, p.tradisional, p.komposisi, p.hasil_permainan, p.keterampilan, p.seragam, p.bentuk);
+                const avg = divideFloat(sum , 10);
+                const final_score = addFloat(sum, -1 * deduksi);
                 return {
                     ...p, 
                     sum: sum,
@@ -168,7 +168,7 @@ export default class PenilaianService {
                 p.deduksi = deduksi
                 const sum = p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam + p.bentuk
                 const avg = sum / 10;
-                const final_score = avg - deduksi
+                const final_score = sum - deduksi
                 return {
                     ...p, 
                     sum: sum,
@@ -191,7 +191,7 @@ export default class PenilaianService {
         };
     }
 
-    patchPenilaian(formPenilaian : FormPenilaian) {
+    patchPenilaian(formPenilaian : FormPatchPenilaian) {
         const res = this.repo.patchPenilaian(formPenilaian);
         if (res.status) {
             return {

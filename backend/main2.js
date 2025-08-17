@@ -44,13 +44,13 @@ async function main() {
   }
 
   try {
-    const res = await fetch("http://localhost:3000/api/penilaian/turnamen/13/tim/21", {
-      method: "PUT",
+    const res = await fetch("http://localhost:3000/api/penilaian/turnamen/21/tim/13", {
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        "deduksi": 2
+        "juri_atas_deduksi": 0.9
       })
     });
 

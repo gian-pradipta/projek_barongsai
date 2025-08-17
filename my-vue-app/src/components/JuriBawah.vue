@@ -27,14 +27,19 @@ const deduksi =  ref(0);
 const final_score = ref(0);
 const URL = import.meta.env.VITE_URL;
 const socket = io(URL)
+const isLocked = computed(() => penilaianTimByJuri.value.locked ?? true);
+
+const loadAllData = async () => {
+    (await getCurrStatus());
+    getTurnamenInfo(curr_turnamen_id.value);
+    (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+}
 
 onMounted(async () => {
     socket.on('connect', async () => {
         console.log('Connected:', socket.id);
-        socket.emit('chat message', 'Hello from Vue!');
-        (await getCurrStatus());
-        getTurnamenInfo(curr_turnamen_id.value);
-        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+        socket.emit('messageG', 'Hello from Vue!');
+        (await loadAllData());
         sopanSantun.value = penilaianTimByJuri.value.sopan_santun
         bentuk.value = penilaianTimByJuri.value.bentuk
         judulAlur.value = penilaianTimByJuri.value.judul_alur
@@ -66,18 +71,6 @@ onMounted(async () => {
         final_score.value = penilaianTimByJuri.value.final_score
     });
 
-    socket.on('update:penilaian_keterampilan', async () => {
-        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
-        keterampilan.value = penilaianTimByJuri.value.keterampilan
-        final_score.value = penilaianTimByJuri.value.final_score
-    })
-
-    socket.on('update:penilaian_deduksi', async () => {
-        (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
-        deduksi.value = penilaianTimByJuri.value.deduksi
-        final_score.value = penilaianTimByJuri.value.final_score
-    })
-
     socket.on('update:penilaian', async () => {
         (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
         deduksi.value = penilaianTimByJuri.value.deduksi
@@ -85,8 +78,17 @@ onMounted(async () => {
         final_score.value = penilaianTimByJuri.value.final_score
     })
 
-    socket.on('chat message', (msg) => {
-        console.log('Received message:', msg)
+    socket.on("change", async (msg) => {
+        if (msg.change == "toggleLockJudge") {
+            (await loadAllData());
+        }
+
+        if (["deduksi", "keterampilan"].includes(msg.change)) {
+            (await getPenilaianTimByJuri(curr_turnamen_id.value, juriId, curr_tims.value[curr_tim_id.value]));
+            keterampilan.value = penilaianTimByJuri.value.keterampilan
+            deduksi.value = penilaianTimByJuri.value.deduksi
+            final_score.value = penilaianTimByJuri.value.final_score
+        }
     })
 })
 
@@ -112,7 +114,6 @@ const submit = async () => {
             form[key] = 0;
         }
     }
-    console.log(form);
     updatePenilaian(form);
 }
 
@@ -124,7 +125,7 @@ onMounted(() => {
 
 const validateInput = (e) => {
     const data = e.target.value;
-    if (data > 10) e.target.value = 10;
+    if (data > 1) e.target.value = 1;
     if (data < 0) e.target.value = 0;
 }
 
@@ -154,49 +155,65 @@ const validateInput = (e) => {
                     <td>
                         01. Supan Santun
                     </td>
-                    <td><input @input="(e) => {validateInput(e); sopanSantun = e.target.value; submit()}" type="number" :value="sopanSantun"></td>
+                    <td><input @input="(e) => {validateInput(e); sopanSantun = e.target.value; submit()}" type="number" :value="sopanSantun"
+                    :disabled="isLocked"
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         02. Judul Alur
                     </td>
-                    <td><input @input="(e) => {validateInput(e); judulAlur = e.target.value; ; submit()}" type="number" :value="judulAlur"></td>
+                    <td><input @input="(e) => {validateInput(e); judulAlur = e.target.value; ; submit()}" type="number" :value="judulAlur"
+                    :disabled="isLocked"
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         03. Bentuk
                     </td>
-                    <td><input @input="(e) => {validateInput(e); bentuk = e.target.value; ; submit()}" type="number" :value="bentuk"></td>
+                    <td><input @input="(e) => {validateInput(e); bentuk = e.target.value; ; submit()}" type="number" :value="bentuk"
+                    :disabled="isLocked" 
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         04. Expresi
                     </td>
-                    <td><input @input="(e) => {validateInput(e); ekspresi= e.target.value; submit()}" type="number" :value="ekspresi"></td>
+                    <td><input @input="(e) => {validateInput(e); ekspresi= e.target.value; submit()}" type="number" :value="ekspresi"
+                    :disabled="isLocked"     
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         05. Musik
                     </td>
-                    <td><input @input="(e) => {validateInput(e); musik = e.target.value ; submit()}" type="number" :value="musik"></td>
+                    <td><input @input="(e) => {validateInput(e); musik = e.target.value ; submit()}" type="number" :value="musik"
+                    :disabled="isLocked"     
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         06. Tradisional
                     </td>
-                    <td><input @input="(e) => {validateInput(e); tradisional = e.target.value ; submit()}" type="number" :value="tradisional"></td>
+                    <td><input @input="(e) => {validateInput(e); tradisional = e.target.value ; submit()}" type="number" :value="tradisional"
+                    :disabled="isLocked"    
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         07. Komposisi
                     </td>
-                    <td><input @input="(e) => {validateInput(e); komposisi = e.target.value; submit()}" type="number" :value="komposisi"></td>
+                    <td><input @input="(e) => {validateInput(e); komposisi = e.target.value; submit()}" type="number" :value="komposisi"
+                    :disabled="isLocked"     
+                    ></td>
                 </tr>
                 <tr>
                     <td>
                         08. Hasil Permainan
                     </td>
-                    <td><input @input="(e) => {validateInput(e); hasilPermainan = e.target.value; submit()}" type="number" :value="hasilPermainan"></td>
+                    <td><input @input="(e) => {validateInput(e); hasilPermainan = e.target.value; submit()}" type="number" :value="hasilPermainan"
+                    :disabled="isLocked"     
+                    ></td>
                 </tr>
                 <tr>
                     <td>
@@ -208,7 +225,9 @@ const validateInput = (e) => {
                     <td>
                         10. Seragam
                     </td>
-                    <td><input @input="(e) => {validateInput(e); seragam = e.target.value; submit()}" type="number" :value="seragam"></td>
+                    <td><input @input="(e) => {validateInput(e); seragam = e.target.value; submit()}" type="number" :value="seragam"
+                    :disabled="isLocked"
+                    ></td>
                 </tr>
             </tbody>
         </table>
@@ -218,7 +237,6 @@ const validateInput = (e) => {
             <h4>JUDGE SCORE</h4>
             <br>
             <h1 class="big-number">{{ final_score.toPrecision(2) }}</h1>
-            <div @click="submit" class="submit">SUBMIT</div>
         </div>
         <br>
     </div>

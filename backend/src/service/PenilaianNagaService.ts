@@ -18,7 +18,7 @@ export default class PenilaianNagaService {
                 p.deduksi = deduksi;
                 const sum = p.pache + p.youlong + p.chuanten + p.fanguen + p.zutuzaoxing + p.semangat + p.peralatan + p.keserasian + p.tingkat_kesulitan;
                 const avg = sum / 10;
-                const final_score = avg - deduksi;
+                const final_score = sum - deduksi;
                 return {
                     ...p, 
                     sum: sum,

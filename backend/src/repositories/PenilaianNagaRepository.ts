@@ -7,57 +7,6 @@ export default class PenilaianNagaRepository {
         this.db = db;
     }
 
-    updateDeduksi(deduksi : Deduksi ,turnamenId : number, timId : number) {
-        try {
-            const stmt = this.db.prepare(`UPDATE penilaian_naga
-                SET merah = merah + ?,
-                    kuning = kuning + ?,
-                    hijau = hijau + ?,
-                    hitam  = hitam + ?
-                WHERE kejuaraan_id = ? AND tim_id = ? 
-            `)
-            const result = stmt.run(deduksi.merah,deduksi.kuning,deduksi.hijau, deduksi.hitam, turnamenId, timId)
-            if (result.changes <= 0) {
-                return {
-                    status: false,
-                    error: "Gagal update deduksi"
-                }
-            }
-            return {
-                status: true,
-            }
-        } catch (error : any) {
-            return {
-                status: false,
-                error: error.message
-            }
-        }
-    }
-
-    updateKeterampilan(deduksi : number ,turnamenId : number, timId : number) {
-        try {
-            const stmt = this.db.prepare(`UPDATE penilaian_naga
-                SET keterampilan = ?
-                WHERE kejuaraan_id = ? AND tim_id = ? 
-            `)
-            const result = stmt.run(deduksi, turnamenId, timId)
-            if (result.changes <= 0) {
-                return {
-                    status: false,
-                    error: "Gagal update keterampilan"
-                }
-            }
-            return {
-                status: true,
-            }
-        } catch (error : any) {
-            return {
-                status: false,
-                error: error.message
-            }
-        }
-    }
-
     patchPenilaian(formPenilaian : FormPatchPenilaianNaga) {
         try {
             let query = "UPDATE penilaian_naga SET";

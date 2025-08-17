@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 
 const { prepareATurnamen, getTurnamen, turnamens, getTurnamenInfo, tims, setCurrStatus } = useTurnamenAndTim()
 const namaTurnamen = ref("")
+const tipeTurnamen = ref("")
 const jumlahTim = ref(5);
 const teamNames = ref([])
 const jumlahJuri = ref(5)
@@ -50,7 +51,8 @@ const sumbit = async (e) => {
     const data = {
         nama: namaTurnamen.value,
         jumlah_juri: Number(jumlahJuri.value),
-        tims: teamNames.value.map(tim => tim).filter(tim => tim.nama && tim.noc)
+        tims: teamNames.value.map(tim => tim).filter(tim => tim.nama && tim.noc),
+        tipe: tipeTurnamen.value
     };
     (await prepareATurnamen(data));
     getTurnamen();
@@ -66,8 +68,10 @@ const validateInput = (e) => {
 <template>
     <div class="body" style="display: flex; justify-content: center;">
         <div>
-        <h2>Masukkan Nama Turnamen</h2>
-        <input @change="(e) => {namaTurnamen = e.target.value;}" type="text" :value="namaTurnamen">
+        <h2>Masukkan Turnamen</h2>
+        <input @change="(e) => {namaTurnamen = e.target.value;}" type="text" :value="namaTurnamen" placeholder="NAMA TURNAMEN">
+        <input @change="(e) => {tipeTurnamen = e.target.value;}" type="text" :value="tipeTurnamen" placeholder="TIPE TURNAMEN">
+
         <div class="jumlah-juri">
             <h2>Masukkan Jumlah Juri</h2> 
             <div>

@@ -1,5 +1,5 @@
 import { Database } from "better-sqlite3";
-import { Deduksi, FormPenilaian } from "../types/PenilaianTypes";
+import { Deduksi, FormPatchPenilaian, FormPenilaian } from "../types/PenilaianTypes";
 
 export default class PenilaianRepository {
     private db : Database;
@@ -112,7 +112,7 @@ export default class PenilaianRepository {
         }
     }
 
-    patchPenilaian(formPenilaian : FormPenilaian) {
+    patchPenilaian(formPenilaian : FormPatchPenilaian) {
         try {
             let query = "UPDATE penilaian SET";
             let delim = " ";

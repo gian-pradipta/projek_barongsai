@@ -8,13 +8,15 @@ export function useTimer() {
     const s = computed(() => time.value / 1000)
     const m = computed(() => s.value / 60)
     const h = computed(() => m.value / 60)
+
     const update = () => {
-        const now = performance.now();
+        const now = Date.now();
         time.value = Math.floor(now - startTime.value);
     }
 
-    const start = () => {
-        startTime.value = performance.now()
+    const start = (customStart = null) => {
+        startTime.value = isNaN(Number(customStart)) ?  Date.now() : customStart;
+        console.log(startTime.value);
         if (interval !== null) return;
         interval = setInterval(() => {
             update()
