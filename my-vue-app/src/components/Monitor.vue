@@ -14,7 +14,7 @@ function sleep(ms) {
 const judul = ref(true);
 const scoring = ref(false);
 const ranking = ref(false);
-const {start, stop, ms, m, s} = useTimer()
+const {start, stop, m, s} = useTimer()
 const timer = computed(() => `${String(Math.floor(m.value)).padStart(2, "0")}:${String(Math.floor(s.value % 60)).padStart(2, "0")}`);
 const stoppedTime = ref('');
 const isStopped = ref(false);

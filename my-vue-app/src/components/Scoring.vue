@@ -41,7 +41,7 @@ onMounted(async () => {
     })
 
     socket.on("change", async (msg) => {
-        if (["deduksi", "keterampilan", "juri_atas_deduksi"].includes(msg.change)) {
+        if (["deduksi", "keterampilan", "juri_atas_deduksi", "juri_atas_input"].includes(msg.change)) {
             (await loadAllData());
         }
     });

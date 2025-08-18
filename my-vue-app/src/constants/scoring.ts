@@ -10,6 +10,7 @@ export const SCORINGS_NAGA = [
     "peralatan",
     "keserasian",
     "tingkat_kesulitan",
+    "deduksi",
     "final_score" ,
 ]
 
@@ -38,6 +39,7 @@ export const SCORING_MAP_NAGA = {
     "peralatan": "PERALATAN",
     "keserasian": "KESERASIAN",
     "tingkat_kesulitan": "TINGKAT KESULITAN",
+    "deduksi": "DEDUKSI",
     "final_score" : "TOTAL SCORE",
 }
 

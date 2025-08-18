@@ -1,10 +1,12 @@
 <script setup>
 import { io } from 'socket.io-client';
-import useSummary from '../composables/useSummary';
-import { onMounted, toRaw } from 'vue';
+import { onMounted } from 'vue';
 
-const { juriAtasDeduksi, submitJuriAtasDeduksi,getJuriOnPenilaian,stop, timer, keterampilan, scorings, scoringMap, juriMap, loadAllData, validateInput, next, prev, submitDeduksi, submitKeterampilan, rmDeduksi, sendTime, jumlahHijau, jumlahMerah, t_nama, jumlahHitam, jumlahKuning, penilaian, curr_tim_id, toggleLock, time, startTimerByUser, continueTimerIfShould, shouldContinueTimer, getTeamSummary, loadDefaultInputValue } = useSummary();
+const props = defineProps({
+    summary: Object
+});
 
+const { getOnePenilaian,juriAtasDeduksi, submitJuriAtasDeduksi, stop, timer, juriAtasInput, scorings, scoringMap, juriMap, loadAllData, validateInput, next, prev, submitDeduksi, submitJuriAtasInput, rmDeduksi, sendTime, jumlahHijau, jumlahMerah, t_nama, jumlahHitam, jumlahKuning, penilaian, toggleLock, time, startTimerByUser, continueTimerIfShould, shouldContinueTimer, getTeamSummary, loadDefaultInputValue, timId} = props.summary;
 
 const URL = import.meta.env.VITE_URL;
 const socket = io(URL)
@@ -15,9 +17,13 @@ onMounted( async () => {
         (continueTimerIfShould());
         loadDefaultInputValue();
     });
-    socket.on('update:penilaian', (msg) => {
-        loadAllData();
+
+    socket.on('change', (msg) => {
+        if (msg.change == 'penilaian') {
+            loadAllData();
+        }
     });
+
     socket.on('refresh:curr_turnamen_status', async () => {
         (await loadAllData());
         loadDefaultInputValue();
@@ -37,7 +43,7 @@ const onButtonStart = async () => {
 
 const onButtonStop = async () => {
     stop();
-    (await sendTime());
+    (await sendTime(timer.value));
     time.value = 0; 
     socket.emit("change", {
         change: "timer",
@@ -48,6 +54,10 @@ const onButtonStop = async () => {
     });
 }
 
+const onButtonReset = async () => {
+    (await sendTime("00:00"));
+}
+
 const onButtonSubmit = async () => {
     if (shouldContinueTimer.value) {
         (await onButtonStop());
@@ -56,7 +66,7 @@ const onButtonSubmit = async () => {
 }
 
 const isJuriLocked = (juriId) => {
-    const juri = getJuriOnPenilaian(juriId);
+    const juri = getOnePenilaian(timId.value,juriId);
     if (!juri) return false;
     return juri.locked;
 };
@@ -85,10 +95,10 @@ const deleteDeduksi = async (warna) => {
     });
 };
 
-const changeKeterampilan = async () => {
-    (await submitKeterampilan());
+const changeJuriAtasInput = async () => {
+    (await submitJuriAtasInput());
     socket.emit("change", {
-        change: "keterampilan",
+        change: "juri_atas_input",
     });
 };
 
@@ -98,6 +108,7 @@ const changeJuriAtasDeduksi = async () => {
         change: "juri_atas_deduksi",
     });
 };
+
 </script>
 
 <template>
@@ -109,26 +120,18 @@ const changeJuriAtasDeduksi = async () => {
     <div class="scoring">
         <table>
             <tr>
-                <td style="background-color: darkblue; color: yellow;">{{ getTeamSummary()?.tim_nama?.toUpperCase() }}</td>
+                <td style="background-color: darkblue; color: yellow;">{{ getTeamSummary(timId)?.tim_nama.toUpperCase() }}</td>
                 <td 
-                    v-for="(j, i) in penilaian.juri"
+                    v-for="(_, juriId) in penilaian.juri"
                     style="cursor: pointer;"
-                    @click="onButtonJudge(i)"
-                    :style="isJuriLocked(i) ? {opacity: '0.6', color: 'red'} : {}"
-                >{{ isJuriLocked(i) ? `LOCKED 🔒` : `${juriMap[i]}🔓` }}</td>
-                <td v-if="penilaian?.juri" v-for="i in (9 - Object.keys(penilaian.juri).length)" style="color: red;">
-                    UNAVAIL
-                </td>
+                    @click="onButtonJudge(juriId)"
+                    :style="isJuriLocked(juriId) ? {opacity: '0.6', color: 'red'} : {}"
+                >{{ isJuriLocked(juriId) ? `LOCKED 🔒` : `${juriMap[juriId]}🔓` }}</td>
             </tr>
             <tr v-for="scoring in scorings">
                 <td :style="scoring == 'final_score' ?  {color: 'yellow', backgroundColor:'darkblue'} : {}">{{ scoringMap[scoring] }}</td>
-                <td :class="scoring" v-for="(j, i) in penilaian.juri" :style="isJuriLocked(i) ? {color: 'gray'} : {}">
-                    {{ Number(j[curr_tim_id][scoring]).toFixed(2) }}
-                </td>
-                <td v-if="penilaian?.juri" v-for="i in (9 - Object.keys(penilaian.juri).length)"
-                    style="color: gray;" 
-                >
-                    -
+                <td :class="scoring" v-for="(_, juriId) in penilaian.juri" :style="isJuriLocked(juriId) ? {color: 'gray'} : {}">
+                    {{ getOnePenilaian(timId, juriId)?.[scoring] }}
                 </td>
             </tr>
         </table>
@@ -136,7 +139,7 @@ const changeJuriAtasDeduksi = async () => {
     <div class="scoring-options">
         <div class="taolu-and-deduction">
             <p>TAOLU MOVEMENT</p>
-            <input type="text" class="taolu-input" :value="keterampilan" @input="(e) => {validateInput(e); keterampilan = e.target.value; changeKeterampilan(e.target.value);}" >
+            <input type="text" class="taolu-input" :value="juriAtasInput" @input="(e) => {validateInput(e); juriAtasInput = e.target.value; changeJuriAtasInput(e.target.value);}" >
             <p>DEDUCTION</p>
             <div class="deduction-options">
                 <div style="cursor: pointer;" @dblclick="changeDeduksi('hijau')"></div>
@@ -162,37 +165,43 @@ const changeJuriAtasDeduksi = async () => {
                 </tr>
                 <tr>
                     <td>
-                        LAST TIME: <span style="color: yellow;">{{ getTeamSummary()?.time }}</span>
+                        LAST TIME: <span style="color: yellow;">{{ getTeamSummary(timId)?.time }}</span>
+                        &nbsp;<button @click="onButtonReset">RESET</button>
                     </td>
                 </tr>
                 <tr>
-                    <td>JURI DEDUKSI:</td>
                     <td style="border-radius: 20px;">
-                        <input type="text" :value="juriAtasDeduksi" @input="(e) => {validateInput(e); juriAtasDeduksi = e.target.value; changeJuriAtasDeduksi();}">
+                       JURI DEDUKSI: <input type="text" :value="juriAtasDeduksi" @input="(e) => {validateInput(e); juriAtasDeduksi = e.target.value; changeJuriAtasDeduksi();}">
                     </td>
                 </tr>
-                <tr><td colspan="2">AVERAGE</td></tr>
-                <tr><td>MIDDLE</td>
-                    <td rowspan="2" class="average-score">
-                        <span>
-                            {{ getTeamSummary()?.average_middle_three }}
-                        </span>
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <div>
+                                AVERAGE<br>MIDDLE
+                                <br>THREE
+                            </div>
+                            <div class="average-score">
+                                <span>
+                                    {{ getTeamSummary(timId)?.average_middle_three }}
+                                </span>
+                            </div>
+                        </div>
                     </td>
                 </tr>
-                <tr><td>THREE</td></tr>
             </table>
         </div>
         <div class="misc-container">
             <div class="scoring-status-container">
                 <div class="current-placing">
                     <p>CURRENT PLACING</p>
-                    <p>{{ getTeamSummary()?.rank }}</p>
+                    <p>{{ getTeamSummary(timId)?.rank }}</p>
                 </div>
                 <div class="final-scoring">
                     <p>FINAL SCORE</p>
                     <p>
                         <span>
-                        {{ getTeamSummary()?.final_score }}
+                        {{ getTeamSummary(timId)?.final_score }}
                         </span>
                     </p>
                 </div>
@@ -210,5 +219,4 @@ const changeJuriAtasDeduksi = async () => {
 </template>
 
 <style scoped src="../components/css/Summary.css">
-
 </style>

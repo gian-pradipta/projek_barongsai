@@ -1,6 +1,6 @@
 import {DefaultEventsMap, Server} from "socket.io"
 import { FormPatchPenilaianNaga, Penilaian, PenilaianNaga, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
-import { analyzeJudgeScores } from "./PenilaianServiceHelper"
+import { addFloat, analyzeJudgeScores, divideFloat } from "./PenilaianServiceHelper"
 import PenilaianNagaRepository from "../repositories/PenilaianNagaRepository";
 
 export default class PenilaianNagaService {
@@ -14,11 +14,11 @@ export default class PenilaianNagaService {
         if (result.data) {
             const data = result.data as PenilaianNaga[]
             const newData : PenilaianNaga[] = data.map((p : PenilaianNaga) => {
-                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1;
+                const deduksi = addFloat(p.hijau * 0.1, p.kuning * 0.3, p.hitam * 0.5, p.merah * 1);
                 p.deduksi = deduksi;
-                const sum = p.pache + p.youlong + p.chuanten + p.fanguen + p.zutuzaoxing + p.semangat + p.peralatan + p.keserasian + p.tingkat_kesulitan;
-                const avg = sum / 10;
-                const final_score = sum - deduksi;
+                const sum = addFloat(p.pache , p.youlong , p.chuanten , p.fanguen , p.zutuzaoxing , p.semangat , p.peralatan , p.keserasian , p.tingkat_kesulitan);
+                const avg = divideFloat(sum, 10);
+                const final_score = addFloat(sum, -deduksi);
                 return {
                     ...p, 
                     sum: sum,

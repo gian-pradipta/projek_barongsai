@@ -3,21 +3,24 @@ import { useTimer } from "./useTimer";
 import { useTurnamenAndTim } from "./useTurnamenAndTim";
 import usePenilaian from "./usePenilaian";
 import useDeduksi from "./useDeduksi";
-import { JUDGES_MAP, SCORING_MAP, SCORINGS } from "../constants/scoring";
+import { JUDGES_MAP, SCORING_MAP, SCORING_MAP_NAGA, SCORINGS, SCORINGS_NAGA } from "../constants/scoring";
 
-export default function useSummary() {
+export default function useSummary(tipeTurnamen) {
     const {start, stop, time, m, s} = useTimer()
     const timer = computed(() => `${String(Math.floor(m.value)).padStart(2, "0")}:${String(Math.floor(s.value % 60)).padStart(2, "0")}`);
     const { setCurrStatus, getTurnamenInfo, t_nama, getCurrStatus, curr_tim_id, curr_turnamen_id, curr_tims, start_time } = useTurnamenAndTim()
-    const { getPenilaianGroupedByJuri, getPenilaianGroupedByTim, penilaian, penilaianGroupedByTim,patchPenilaian } = usePenilaian()
+    const { getPenilaianGroupedByJuri, getPenilaianGroupedByTim, penilaian, penilaianGroupedByTim,patchPenilaian, getTeamSummary, getOnePenilaian, getPenilaianOnTim } = usePenilaian()
     const { jumlahHijau, jumlahKuning, jumlahHitam, jumlahMerah, updateDeduksi } = useDeduksi(penilaianGroupedByTim, curr_tim_id, curr_tims, curr_turnamen_id);
     const tId = computed(() => curr_turnamen_id.value)
-    const keterampilan = ref(0);
+    const juriAtasInput = ref(0);
     const juriAtasDeduksi = ref(0);
-    const scorings = SCORINGS;
-    const scoringMap = SCORING_MAP;
+    const timId = computed(() => curr_tims.value?.[curr_tim_id.value]);
     const juriMap = JUDGES_MAP;
-    const timId = computed(() => curr_tims.value[curr_tim_id.value]);
+
+    // naga or normal
+    const scorings = computed(() => tipeTurnamen.value == 'naga'? SCORINGS_NAGA : SCORINGS);
+    const scoringMap = computed(() => tipeTurnamen.value == 'naga'? SCORING_MAP_NAGA : SCORING_MAP);
+    const juriAtasInputName = computed(() => tipeTurnamen.value == 'naga' ? 'tingkat_kesulitan' : 'keterampilan');
 
     const shouldContinueTimer = computed(() => {
         if (isNaN(Number(start_time.value))) return false;
@@ -45,8 +48,8 @@ export default function useSummary() {
     }
 
     const loadDefaultInputValue = () => {
-        keterampilan.value = getTheFirstPenilaian()?.keterampilan;
-        juriAtasDeduksi.value = getTheFirstPenilaian()?.juri_atas_deduksi;
+        juriAtasInput.value = getPenilaianOnTim(timId.value)?.[0][juriAtasInputName.value];
+        juriAtasDeduksi.value = getPenilaianOnTim(timId.value)?.[0].juri_atas_deduksi;
     }
 
     const validateInput = (e) => {
@@ -78,12 +81,13 @@ export default function useSummary() {
         (await loadAllData());
     }
 
-    const submitKeterampilan = async () => {
+    const submitJuriAtasInput = async () => {
         const timId = curr_tims.value[curr_tim_id.value];
         const turnamenId = curr_turnamen_id.value;
-        const k = keterampilan.value == "" ? 0.0 : keterampilan.value;
+        const i = juriAtasInput.value == "" ? 0.0 : juriAtasInput.value;
+        const name = juriAtasInputName.value
         const patch_obj = {
-            keterampilan : k,
+            [name] : i,
         };  
         (await patchPenilaian({
             turnamenId: turnamenId,
@@ -106,11 +110,11 @@ export default function useSummary() {
         (await loadAllData());
     }
 
-    const sendTime = async () => {
+    const sendTime = async (timer) => {
         const timId = curr_tims.value[curr_tim_id.value];
         const turnamenId = curr_turnamen_id.value;
         const patch_obj = {
-            time : timer.value,
+            time : timer,
         };  
         (await setCurrStatus(turnamenId, curr_tim_id.value));
         (await patchPenilaian({
@@ -135,27 +139,9 @@ export default function useSummary() {
         (await loadAllData());
     };
 
-    const getJuriOnPenilaian = (juriId) => {
-        const j = penilaian.value.juri?.[juriId];
-        if (!j) return undefined;
-        return j.find(juri => juri.tim_id == timId.value);
-    }
-
-    const getTheFirstPenilaian = () => {
-        if (timId.value)
-            return penilaianGroupedByTim.value.tim?.[timId.value]?.penilaian[0];
-        return undefined;
-    }
-    
-    const getTeamSummary = () => {
-        if (timId.value) {
-            return penilaianGroupedByTim.value.tim?.[timId.value];
-        }
-        return undefined;
-    }
     return {
-        timer, tId, keterampilan, scorings, scoringMap, juriMap, getTheFirstPenilaian, getTeamSummary,
-        loadAllData, validateInput, next, prev, submitDeduksi, submitKeterampilan, rmDeduksi, sendTime, jumlahHijau, jumlahMerah, t_nama, jumlahHitam, jumlahKuning, penilaianGroupedByTim, penilaian,
-        curr_tim_id, curr_tims, curr_turnamen_id, toggleLock, start, setCurrStatus, start_time, stop, time, shouldContinueTimer, startTimerByUser, continueTimerIfShould, timId, getJuriOnPenilaian, juriAtasDeduksi, submitJuriAtasDeduksi, loadDefaultInputValue
+        timer, tId, juriAtasInput, scorings, scoringMap, juriMap, getTeamSummary,
+        loadAllData, validateInput, next, prev, submitDeduksi, submitJuriAtasInput, rmDeduksi, sendTime, jumlahHijau, jumlahMerah, t_nama, jumlahHitam, jumlahKuning, penilaianGroupedByTim, penilaian,
+        curr_tim_id, curr_tims, curr_turnamen_id, toggleLock, start, setCurrStatus, start_time, stop, time, shouldContinueTimer, startTimerByUser, continueTimerIfShould, timId, juriAtasDeduksi, submitJuriAtasDeduksi, loadDefaultInputValue, getOnePenilaian
     }
 }

@@ -102,21 +102,27 @@ export default function usePenilaian() {
     
     const getTeamSummary = (timId) => {
         if (timId) {
-            return penilaianGroupedByTim.value.tim?.[timId.value];
+            return penilaianGroupedByTim.value.tim?.[timId];
         }
         return undefined;
     }
 
     const getOnePenilaian = (timId, juriId) => {
         if (timId && juriId) {
-            const scores = penilaianGroupedByTim.value.tim?.[timId.value]?.penilaian;
+            const scores = penilaianGroupedByTim.value.tim?.[timId]?.penilaian;
             if (!scores) return undefined;
             return scores.find((score) => score.juri_id == juriId);
         }
         return undefined;
     }
 
+    const getPenilaianOnTim = (timId) => {
+        if (timId)
+            return penilaianGroupedByTim.value.tim?.[timId]?.penilaian;
+        return undefined;
+    }
+
     return {
-        updatePenilaian, getPenilaianGroupedByJuri, penilaian, penilaianGroupedByTim, getPenilaianGroupedByTim, getPenilaianTimByJuri, penilaianTimByJuri, patchPenilaian, updateKeterampilan, getTheFirstPenilaian, getTeamSummary, getOnePenilaian
+        updatePenilaian, getPenilaianGroupedByJuri, penilaian, penilaianGroupedByTim, getPenilaianGroupedByTim, getPenilaianTimByJuri, penilaianTimByJuri, patchPenilaian, updateKeterampilan, getTheFirstPenilaian, getTeamSummary, getOnePenilaian, getPenilaianOnTim
     }
 }
