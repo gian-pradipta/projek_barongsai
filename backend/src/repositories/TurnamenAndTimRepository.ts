@@ -1,7 +1,8 @@
 import { Database } from "better-sqlite3";
-import { error, log } from "console";
-import { body, query } from "express-validator";
-import { console } from "inspector";
+import { PatchTurnamenForm } from "../types/TurnamenAndTimTypes/TurnamenAndTimTypes";
+import { Result } from "../types/ResultObjectType";
+import { TurnamenAndTimRepoError } from "../errors/TurnamenAndTimErrors/TurnamenAndTimRepoError";
+import { param } from "express-validator";
 
 export default class TurnamenAndTimRepository {
     private db : Database;
@@ -30,10 +31,58 @@ export default class TurnamenAndTimRepository {
         }
     }
 
+    deleteTurnamen(turnamenId : number) {
+        try {
+            const stmt = this.db.prepare(`
+                DELETE FROM kejuaraan WHERE id = ?     
+            `) 
+            const res = stmt.run(turnamenId);
+            if (res.changes <= 0) {
+                return {
+                    status: false,
+                    error: "Failed to Delete Turnamen",
+                }
+            }
+            return {
+                status: true,
+                data: "Success",
+            }
+        } catch (error : any) {
+            return {
+                status: false,
+                error: error.message,
+            } 
+        }
+    }
+
+    // patchTurnamen(turnamenId : number, patchForm : PatchTurnamenForm) : Result<string, TurnamenAndTimRepoError> {
+    //     try {
+    //         // retrieve all penilaian 
+    //         const retrievedScores = this.db.prepare(`
+    //             SELECT * FROM penilaian WHERE kejuaraan_id = ?    
+    //         `).all(turnamenId);
+
+    //         if (!retrievedScores) {
+    //             return {ok: false, error: new TurnamenAndTimRepoError("NOT FOUND ERROR", "No turnament found")};
+    //         }
+    //         // delete all penilaian
+
+    //         // modify retrieved penilaian
+
+    //         // 
+    //     } catch (error : any) {
+    //         return {
+    //             ok: false,
+    //             error: new TurnamenAndTimRepoError("UPDATE ERROR", error.message)
+    //         }
+    //     }
+    // }
+
     getCurrStatus() {
         try {
             const stmt = this.db.prepare(`SELECT 
-                curr_tim_id, curr_turnamen_id, kejuaraan.tipe as curr_turnamen_tipe, start_time
+                curr_tim_id, curr_turnamen_id, kejuaraan.tipe as curr_turnamen_tipe, start_time,
+                title, sub_title
                 FROM curr_status INNER JOIN kejuaraan 
                 ON kejuaraan.id = curr_turnamen_id 
                 LIMIT 1`)
@@ -42,6 +91,8 @@ export default class TurnamenAndTimRepository {
                 curr_turnamen_id: number,
                 curr_turnamen_tipe: string,
                 start_time : number,
+                title : string,
+                sub_title : string,
                 tims : number[] 
             };
             type Tim = 
@@ -64,7 +115,7 @@ export default class TurnamenAndTimRepository {
         }
     }
 
-    setCurrStatus(curr_turnamen_id: number, curr_tim_id: number, startTime : number) {
+    setCurrStatus(curr_turnamen_id: number, curr_tim_id: number, startTime : number, title : string | null, sub_title : string | null) {
         try {
             type Count = { sum: number };
             const jumlah = this.db.prepare("SELECT COUNT(*) AS sum FROM curr_status").get() as Count;
@@ -86,11 +137,18 @@ export default class TurnamenAndTimRepository {
                     lastId: res.lastInsertRowid
                 };
             } else {
-                const stmt = this.db.prepare(`
-                    UPDATE curr_status 
-                    SET curr_turnamen_id = ?, curr_tim_id = ?, start_time = ?
-                `);
-                const res = stmt.run(curr_turnamen_id, curr_tim_id, startTime);
+                const params : any = [curr_turnamen_id, curr_tim_id, startTime];
+                let query = "UPDATE curr_status SET curr_turnamen_id = ?, curr_tim_id = ?, start_time = ?"
+                if (title) {
+                    query += ", title = ?";
+                    params.push(title);
+                }
+                if (sub_title) {
+                    query += ", sub_title = ?"
+                    params.push(sub_title);
+                }
+                const stmt = this.db.prepare(query);
+                const res = stmt.run(...params);
                 if (res.changes <= 0) {
                     return {
                         status: false,
@@ -110,7 +168,6 @@ export default class TurnamenAndTimRepository {
             };
         }
     }
-
 
     getTurnamenInfo(kejuaraan_id : number) {
         try {

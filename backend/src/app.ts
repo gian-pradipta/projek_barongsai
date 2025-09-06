@@ -1,4 +1,5 @@
 import express, { Express } from "express";
+import os from "os";
 import cors  from "cors"
 const http = require('http');
 import {Server} from "socket.io"
@@ -20,7 +21,7 @@ import path from "path"
 import PenilaianNagaRepository from "./repositories/PenilaianNagaRepository";
 import PenilaianNagaService from "./service/PenilaianNagaService";
 import PenilaianServiceContext from "./service/PenilaianServiceContext";
-import ms from "zod/v4/locales/ms.cjs";
+import { readFile, writeFile } from "node:fs/promises";
 
 dotenv.config()
 
@@ -30,17 +31,16 @@ const PORT = 3000;
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origin: "*", // same as frontend origin
+        origin: "*",
         methods: ["GET", "POST"]
     }
 })
 
 app.use(express.json());
 app.use(cors())
-app.use(express.static(path.join(__dirname, 'dist')));
+app.use(express.static(path.join(__dirname, "..", 'dist')));
 
 const db = new Database('barongsai.db');
-
 
 const turnamenAndTimRepo = new TurnamenAndTimRepository(db)
 const turnamenAndTimService = new TurnamenAndTimService(turnamenAndTimRepo, io)
@@ -61,26 +61,63 @@ const juriService = new JuriService(juriRepository)
 const juriController = new JuriController(juriService)
 const juriRoutes = new JuriRoutes(juriController)
 
+function getPrivateLANIPs(): { interface: string; address: string }[] {
+  const ignorePatterns = /vmware|virtualbox|vEthernet|loopback|npcap|hyper-v/i;
+  return Object.entries(os.networkInterfaces())
+    .flatMap(([name, infos]) =>
+      (infos ?? [])
+        .filter(
+          (net) =>
+            net.family === "IPv4" &&
+            !net.internal &&
+            !ignorePatterns.test(name) &&
+            (() => {
+              const [a, b] = net.address.split(".").map(Number);
+              return (
+                a === 10 ||
+                (a === 172 && b >= 16 && b <= 31) ||
+                (a === 192 && b === 168)
+              );
+            })()
+        )
+        .map((net) => ({ interface: name, address: net.address }))
+    );
+}
 
-function main() {
+async function main() {
+  let urlRunning = "";
+  const ips = getPrivateLANIPs();
+  try {
+    // const filePath = "./dist/assets/index-Wt9gIerb.js";
+    const filePath = path.join(__dirname, "..", "dist", "assets", "index-Wt9gIerb.js");
+    const newFilePath = path.join(__dirname, "..", "dist", "assets", "main.js");
+    // const newFilePath = "./dist/assets/main.js";
+    const oldValue = `http://localhost:${PORT}/`;
+    const newValue = `http://${ips[ips.length - 1].address?? "localhost"}:${PORT}/`;
+    urlRunning = newValue;
+    let content = await readFile(filePath, "utf8");
+    const escaped = oldValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(escaped, "g");
 
+    const updated = content.replace(pattern, newValue);
+    await writeFile(newFilePath, updated, "utf8");
+  } catch (err) {
+    console.error("Error:", err);
+  }
     app.use("/api/penilaian", penilaianRoutes.getRouter());
     app.use("/api/judges", juriRoutes.getRouter());
     app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter());
-    server.listen(PORT, () => {
-        console.log(`Server is running on ${URL}`);
+    server.listen(PORT, "0.0.0.0",() => {
+        console.log(`Server is running on ${urlRunning}`);
     });
     app.use("/", (req, res) => {
-        res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+        res.sendFile(path.join(__dirname, '..', "dist",'index.html'));
     });
 }
 
 io.on('connection', (socket) => {
-  console.log('A user connected:', socket.id);
 
-  
   socket.on('message', (msg) => {
-    console.log('Message received:', msg);
     io.emit('message', "rank");
   });
 
@@ -92,9 +129,6 @@ io.on('connection', (socket) => {
     socket.broadcast.emit("refresh:curr_turnamen_status", msg)
   });
 
-  socket.on('disconnect', () => {
-    console.log('User disconnected:', socket.id);
-  });
 });
 
 main();

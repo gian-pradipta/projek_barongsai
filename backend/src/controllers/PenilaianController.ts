@@ -66,7 +66,6 @@ export default class PenilaianController {
         if (!isNaN(Number(juriId))) {
             jsonBody.juri_id = Number(juriId);
         }
-        console.log(jsonBody);
         const service = this.context.getStrategy(Number(turnamenId));
         const response = service.patchPenilaian(jsonBody)
         return res.status(response.status).json(response);

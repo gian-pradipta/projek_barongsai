@@ -11,8 +11,8 @@ export default class TurnamenAndTimService {
         this.repo = repo
     }
 
-    setCurrentTurnamenStatus(currTurnamenId : number, currTimId : number, startTime : number) {
-        const res = this.repo.setCurrStatus(currTurnamenId, currTimId, startTime)
+    setCurrentTurnamenStatus(currTurnamenId : number, currTimId : number, startTime : number, title : string | null = null, sub_title : string | null = null) {
+        const res = this.repo.setCurrStatus(currTurnamenId, currTimId, startTime, title, sub_title);
         if (res.error) {
             return {
                 ok: false,
@@ -35,6 +35,20 @@ export default class TurnamenAndTimService {
         }
     }
 
+    deleteTurnamen(turnamenId : number) {
+        const res = this.repo.deleteTurnamen(turnamenId);
+        if (!res.status) return {
+            ok: false,
+            status: 404,
+            error: res.error
+        }
+        return {
+            ok: true,
+            status: 200,
+            data: res.data
+        }
+    }
+
     getCurrentTurnamenStatus() {
         const res = this.repo.getCurrStatus()
         if (res.data) {
@@ -46,6 +60,8 @@ export default class TurnamenAndTimService {
                     curr_turnamen_id: res.data.curr_turnamen_id,
                     curr_turnamen_tipe: res.data.curr_turnamen_tipe,
                     start_time: res.data.start_time,
+                    title: res.data.title,
+                    sub_title: res.data.sub_title,
                     tims: res.data.tims
                 }
             }

@@ -19,7 +19,9 @@ export default class TurnamenAndTimController {
         curr_tim_id: z.number(),
         curr_turnamen_id: z.number(),
         tims: z.array(z.number()).optional(),
-        start_time: z.number()
+        start_time: z.number(),
+        title: z.string().nullable().optional(),
+        sub_title: z.string().nullable().optional(),
     })
 
     constructor(service : TurnamenAndTimService) {
@@ -71,7 +73,9 @@ export default class TurnamenAndTimController {
                 error: z.treeifyError(parseResult.error).properties
             });
         }
-        const response = this.service.setCurrentTurnamenStatus(parseResult.data.curr_turnamen_id as number, parseResult.data.curr_tim_id as number, parseResult.data.start_time as number);
+        const title = parseResult.data.title ?? null;
+        const sub_title = parseResult.data.title ?? null;
+        const response = this.service.setCurrentTurnamenStatus(parseResult.data.curr_turnamen_id as number, parseResult.data.curr_tim_id as number, parseResult.data.start_time as number, title, sub_title);
         return res.status(response.status).json(response)
     }
 
