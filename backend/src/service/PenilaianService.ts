@@ -3,6 +3,14 @@ import {DefaultEventsMap, Server} from "socket.io"
 import { Deduksi, FormPatchPenilaian, FormPenilaian, Penilaian, ScoresPerTeam, ScoresPerTeamAndSummary} from "../types/PenilaianTypes";
 import { addFloat, analyzeJudgeScores, divideFloat, round } from "./PenilaianServiceHelper"
 
+const nilai = {
+    HIJAU: 0.1,
+    KUNING: 0.2,
+    MERAH: 0.3,
+    HITAM: 0.5,
+};
+
+
 export default class PenilaianService {
     private io : Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>
     private repo : PenilaianRepository
@@ -16,7 +24,7 @@ export default class PenilaianService {
         if (result.data) {
             const data = result.data as Penilaian[]
             const newData : Penilaian[] = data.map((p : Penilaian) => {
-                const deduksi = Number((p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1).toFixed(2));
+                const deduksi = Number((p.hijau * nilai.HIJAU + p.kuning * nilai.KUNING + p.hitam * nilai.HITAM + p.merah * nilai.MERAH).toFixed(2));
                 p.deduksi = deduksi
                 const sum = addFloat(p.sopan_santun , p.judul_alur, p.ekspresi, p.musik, p.tradisional, p.komposisi, p.hasil_permainan, p.keterampilan, p.seragam, p.bentuk);
                 const avg = divideFloat(sum , 10);
@@ -164,7 +172,7 @@ export default class PenilaianService {
         if (result.data) {
             const data = result.data as Penilaian[]
             const newResult = data.map((p : Penilaian) => {
-                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1
+                const deduksi = p.hijau * nilai.HIJAU + p.kuning * nilai.KUNING + p.hitam * nilai.HITAM + p.merah * nilai.MERAH
                 p.deduksi = deduksi
                 const sum = p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam + p.bentuk
                 const avg = sum / 10;
