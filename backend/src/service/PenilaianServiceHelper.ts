@@ -82,7 +82,7 @@ export const analyzeJudgeScores = <T extends IPenilaian>(data : ScoresPerTeam<T>
         }
         returnData[timId] = { penilaian: data[timId].penilaian, ...summary }
     }
-    const ranks = Object.keys(returnData).map((timId) => {return {timId: timId, score: returnData[Number(timId)].average_middle_three}})
+    const ranks = Object.keys(returnData).map((timId) => {return {timId: timId, score: returnData[Number(timId)].final_score}})
     ranks.sort((x, y) => y.score - x.score)
     let n = 0;
     ranks.forEach((rank) => {

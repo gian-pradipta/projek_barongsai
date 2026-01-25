@@ -3,6 +3,13 @@ import { FormPatchPenilaianNaga, Penilaian, PenilaianNaga, ScoresPerTeam, Scores
 import { addFloat, analyzeJudgeScores, divideFloat } from "./PenilaianServiceHelper"
 import PenilaianNagaRepository from "../repositories/PenilaianNagaRepository";
 
+const nilai = {
+    HIJAU: 0.1,
+    KUNING: 0.2,
+    MERAH: 0.3,
+    HITAM: 0.5,
+};
+
 export default class PenilaianNagaService {
     constructor(private repo : PenilaianNagaRepository, private io : Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>) {
         this.repo = repo;
@@ -14,7 +21,7 @@ export default class PenilaianNagaService {
         if (result.data) {
             const data = result.data as PenilaianNaga[]
             const newData : PenilaianNaga[] = data.map((p : PenilaianNaga) => {
-                const deduksi = addFloat(p.hijau * 0.1, p.kuning * 0.3, p.hitam * 0.5, p.merah * 1);
+                const deduksi = addFloat(p.hijau * nilai.HIJAU, p.kuning * nilai.KUNING, p.hitam * nilai.HITAM, p.merah * nilai.MERAH);
                 p.deduksi = deduksi;
                 const sum = addFloat(p.pache , p.youlong , p.chuanten , p.fanguen , p.zutuzaoxing , p.semangat , p.peralatan , p.keserasian , p.tingkat_kesulitan);
                 const avg = divideFloat(sum, 10);
@@ -146,7 +153,7 @@ export default class PenilaianNagaService {
         if (result.data) {
             const data = result.data as Penilaian[]
             const newResult = data.map((p : Penilaian) => {
-                const deduksi = p.hijau * 0.1 + p.kuning * 0.3 + p.hitam * 0.5 + p.merah * 1
+                const deduksi = p.hijau * nilai.HIJAU + p.kuning * nilai.KUNING + p.hitam * nilai.HITAM + p.merah * nilai.MERAH
                 p.deduksi = deduksi
                 const sum = p.sopan_santun + p.judul_alur + p.ekspresi + p.musik + p.tradisional + p.komposisi + p.hasil_permainan + p.keterampilan + p.seragam + p.bentuk
                 const avg = sum / 10;

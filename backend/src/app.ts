@@ -87,23 +87,23 @@ function getPrivateLANIPs(): { interface: string; address: string }[] {
 async function main() {
   let urlRunning = "";
   const ips = getPrivateLANIPs();
-  try {
-    // const filePath = "./dist/assets/index-Wt9gIerb.js";
-    const filePath = path.join(__dirname, "..", "dist", "assets", "index-Wt9gIerb.js");
-    const newFilePath = path.join(__dirname, "..", "dist", "assets", "main.js");
-    // const newFilePath = "./dist/assets/main.js";
-    const oldValue = `http://localhost:${PORT}/`;
-    const newValue = `http://${ips[ips.length - 1].address?? "localhost"}:${PORT}/`;
-    urlRunning = newValue;
-    let content = await readFile(filePath, "utf8");
-    const escaped = oldValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const pattern = new RegExp(escaped, "g");
+  // try {
+  //   // const filePath = "./dist/assets/index-Wt9gIerb.js";
+  //   const filePath = path.join(__dirname, "..", "dist", "assets", "index-wt9gierb.js");
+  //   const newFilePath = path.join(__dirname, "..", "dist", "assets", "main.js");
+  //   // const newFilePath = "./dist/assets/main.js";
+  //   const oldValue = `http://localhost:${PORT}/`;
+  //   const newValue = `http://${ips[ips.length - 1].address?? "localhost"}:${PORT}/`;
+  //   urlRunning = newValue;
+  //   let content = await readFile(filePath, "utf8");
+  //   const escaped = oldValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  //   const pattern = new RegExp(escaped, "g");
 
-    const updated = content.replace(pattern, newValue);
-    await writeFile(newFilePath, updated, "utf8");
-  } catch (err) {
-    console.error("Error:", err);
-  }
+  //   const updated = content.replace(pattern, newValue);
+  //   await writeFile(newFilePath, updated, "utf8");
+  // } catch (err) {
+  //   console.error("Error:", err);
+  // }
     app.use("/api/penilaian", penilaianRoutes.getRouter());
     app.use("/api/judges", juriRoutes.getRouter());
     app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter());
