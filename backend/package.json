@@ -10,7 +10,9 @@
   },
   "scripts": {
     "dev": "node ./distBE/app.js",
-    "start": "nodemon ./distBE/app.js"
+    "start": "nodemon ./distBE/app.js",
+    "build": "caxa --input \".\" --output \"barongsai.exe\" -- \"{{caxa}}/node_modules/.bin/node\" \"{{caxa}}/distBE/app.js\""
+
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",

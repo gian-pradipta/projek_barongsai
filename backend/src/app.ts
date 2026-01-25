@@ -38,9 +38,9 @@ const io = new Server(server, {
 
 app.use(express.json());
 app.use(cors())
-app.use(express.static(path.join(__dirname, "..", 'dist')));
+app.use(express.static(path.join(process.cwd(),  'dist')));
 
-const db = new Database('barongsai.db');
+const db = new Database(path.join(process.cwd(),  'barongsai.db'));
 
 const turnamenAndTimRepo = new TurnamenAndTimRepository(db)
 const turnamenAndTimService = new TurnamenAndTimService(turnamenAndTimRepo, io)
@@ -87,32 +87,38 @@ function getPrivateLANIPs(): { interface: string; address: string }[] {
 async function main() {
   let urlRunning = "";
   const ips = getPrivateLANIPs();
-  // try {
-  //   // const filePath = "./dist/assets/index-Wt9gIerb.js";
-  //   const filePath = path.join(__dirname, "..", "dist", "assets", "index-wt9gierb.js");
-  //   const newFilePath = path.join(__dirname, "..", "dist", "assets", "main.js");
-  //   // const newFilePath = "./dist/assets/main.js";
-  //   const oldValue = `http://localhost:${PORT}/`;
-  //   const newValue = `http://${ips[ips.length - 1].address?? "localhost"}:${PORT}/`;
-  //   urlRunning = newValue;
-  //   let content = await readFile(filePath, "utf8");
-  //   const escaped = oldValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  //   const pattern = new RegExp(escaped, "g");
+  try {
+    // const filePath = "./dist/assets/index-Wt9gIerb.js";
+    const filePath = path.join(process.cwd(), "dist", "assets", "index-wt9gierb.js");
+    const newFilePath = path.join(process.cwd(),  "dist", "assets", "main.js");
+    // const newFilePath = "./dist/assets/main.js";
+    const oldValue = `http://localhost:${PORT}/`;
+    const newValue = `http://${ips[ips.length - 1].address?? "localhost"}:${PORT}/`;
+    urlRunning = newValue;
+    let content = await readFile(filePath, "utf8");
+    const escaped = oldValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(escaped, "g");
 
-  //   const updated = content.replace(pattern, newValue);
-  //   await writeFile(newFilePath, updated, "utf8");
-  // } catch (err) {
-  //   console.error("Error:", err);
-  // }
+    const updated = content.replace(pattern, newValue);
+    await writeFile(newFilePath, updated, "utf8");
+
+  } catch (err) {
+    console.log("Error:", err);
+  }
     app.use("/api/penilaian", penilaianRoutes.getRouter());
     app.use("/api/judges", juriRoutes.getRouter());
     app.use("/api/turnamen-and-tim", turnamenAndTimRoutes.getRouter());
     server.listen(PORT, "0.0.0.0",() => {
         console.log(`Server is running on ${urlRunning}`);
     });
-    app.use("/", (req, res) => {
-        res.sendFile(path.join(__dirname, '..', "dist",'index.html'));
-    });
+    try {
+      app.use("/", (req, res) => {
+        res.sendFile(path.join(process.cwd(),"dist",'index.html'));
+      });
+    } catch (err) {
+      console.log(err);
+    }
+
 }
 
 io.on('connection', (socket) => {
